@@ -1,0 +1,179 @@
+import unittest
+
+from audit import checks
+from audit.checks import FAIL, NA, PASS, Standard
+
+BLOCK = """<!-- agent-standards:rules v2 -->
+- Always: one.
+- Never: two.
+<!-- agent-standards:end -->"""
+STD = Standard(block_version=2, block_body="- Always: one.\n- Never: two.", placeholders=frozenset({"<repo>"}))
+
+GOOD = """# demo: agent guide
+
+## Commands
+- `make check`
+
+## Layering
+- a -> b
+
+## Rules
+
+%s
+- A repo rule.
+
+## Done means
+- passes
+
+## Pointers
+- docs
+""" % BLOCK
+
+
+class FakeRepo:
+    def __init__(self, files):
+        self.files = files
+
+    def paths(self):
+        return frozenset(self.files)
+
+    def read(self, path):
+        return self.files.get(path)
+
+
+def status(fn, files, tier="A", stack="other"):
+    return fn(FakeRepo(files), tier, stack, STD).status
+
+
+class FileChecks(unittest.TestCase):
+    def test_f1_needs_agents_at_root(self):
+        self.assertEqual(status(checks.f1, {"AGENTS.md": GOOD}), PASS)
+        self.assertEqual(status(checks.f1, {"docs/AGENTS.md": GOOD}), FAIL)
+
+    def test_f2_needs_the_import_line_not_a_sentence(self):
+        self.assertEqual(status(checks.f2, {"CLAUDE.md": "@AGENTS.md\n"}), PASS)
+        self.assertEqual(status(checks.f2, {"CLAUDE.md": "# Notes\n\n@AGENTS.md\n\n## Claude\n- x\n"}), PASS)
+        self.assertEqual(status(checks.f2, {"CLAUDE.md": "Use `AGENTS.md` as the canonical file.\n"}), FAIL)
+        self.assertEqual(status(checks.f2, {"CLAUDE.md": "See [AGENTS.md](AGENTS.md).\n"}), FAIL)
+        self.assertEqual(status(checks.f2, {"CLAUDE.md": "```\n@AGENTS.md\n```\n"}), FAIL)
+        self.assertEqual(status(checks.f2, {"AGENTS.md": GOOD}), FAIL)
+
+    def test_f3_line_cap(self):
+        self.assertEqual(status(checks.f3, {"AGENTS.md": "x\n" * 100}), PASS)
+        self.assertEqual(status(checks.f3, {"AGENTS.md": "x\n" * 101}), FAIL)
+        self.assertEqual(status(checks.f3, {}), NA)
+
+    def test_f4_headings_present_and_in_order(self):
+        self.assertEqual(status(checks.f4, {"AGENTS.md": GOOD}), PASS)
+        swapped = GOOD.replace("## Commands", "## X").replace("## Pointers", "## Commands").replace("## X", "## Pointers")
+        self.assertEqual(status(checks.f4, {"AGENTS.md": swapped}), FAIL)
+        self.assertEqual(status(checks.f4, {"AGENTS.md": GOOD.replace("## Layering", "## Layout")}), FAIL)
+
+    def test_f4_tier_c_needs_only_rules(self):
+        self.assertEqual(status(checks.f4, {"AGENTS.md": "# x\n\n## Rules\n- a\n"}, tier="C"), PASS)
+        self.assertEqual(status(checks.f4, {"AGENTS.md": "# x\n\n## Notes\n- a\n"}, tier="C"), FAIL)
+
+    def test_f4_ignores_headings_inside_code_fences(self):
+        fenced = GOOD.replace("## Layering", "```\n## Layering\n```")
+        self.assertEqual(status(checks.f4, {"AGENTS.md": fenced}), FAIL)
+
+    def test_f5_block_present_current_and_unedited(self):
+        self.assertEqual(status(checks.f5, {"AGENTS.md": GOOD}), PASS)
+        self.assertEqual(status(checks.f5, {"AGENTS.md": GOOD.replace(BLOCK, "")}), FAIL)
+        self.assertEqual(status(checks.f5, {"AGENTS.md": GOOD.replace("rules v2", "rules v1")}), FAIL)
+        self.assertEqual(status(checks.f5, {"AGENTS.md": GOOD.replace("- Never: two.", "- Never: three.")}), FAIL)
+        self.assertEqual(status(checks.f5, {"AGENTS.md": GOOD.replace("- Never: two.", "- Never: two.  ")}), PASS)
+
+    def test_f6_finds_hidden_characters_in_agent_files_only(self):
+        self.assertEqual(status(checks.f6, {"AGENTS.md": GOOD}), PASS)
+        self.assertEqual(status(checks.f6, {"AGENTS.md": GOOD + "be nice\u200b\u202e\n"}), FAIL)
+        self.assertEqual(status(checks.f6, {".claude/rules/api.md": "ok\U000e0041\n"}), FAIL)
+        self.assertEqual(status(checks.f6, {"sub/CLAUDE.md": "soft\u00adhyphen\n"}), FAIL)
+        self.assertEqual(status(checks.f6, {"README.md": "x\u200b\n"}), PASS)
+
+    def test_f6_allows_a_leading_byte_order_mark_and_normal_text(self):
+        self.assertEqual(checks.hidden_chars("\ufeffhello"), [])
+        self.assertEqual(checks.hidden_chars("caf\u00e9 \u2192 \u2014 ok"), [])
+        self.assertEqual(checks.hidden_chars("a\nb\u200d"), [(2, "U+200D")])
+
+    def test_f7_template_placeholders(self):
+        self.assertEqual(status(checks.f7, {"AGENTS.md": GOOD}), PASS)
+        self.assertEqual(status(checks.f7, {"AGENTS.md": GOOD.replace("# demo", "# <repo>")}), FAIL)
+
+    def test_placeholders_skip_html_comments(self):
+        found = checks.placeholders_in("# <repo>\n<!-- a comment -->\n`<command>`\n")
+        self.assertEqual(found, frozenset({"<repo>", "<command>"}))
+
+
+class EnforcementChecks(unittest.TestCase):
+    def test_e1_make_check(self):
+        self.assertEqual(status(checks.e1, {"Makefile": "check: test\n\ntest:\n\tgo test ./...\n"}), PASS)
+        self.assertEqual(status(checks.e1, {"Makefile": "test:\n\tgo test\n"}), FAIL)
+        self.assertEqual(status(checks.e1, {}), FAIL)
+
+    def test_e2_ci_runs_make_check(self):
+        wf = ".github/workflows/ci.yml"
+        self.assertEqual(status(checks.e2, {wf: "steps:\n  - run: make check\n"}), PASS)
+        self.assertEqual(status(checks.e2, {wf: "steps:\n  - run: mvn verify\n"}), FAIL)
+
+    def test_e3_layering_test_by_stack(self):
+        self.assertEqual(status(checks.e3, {"src/test/java/x/ArchitectureTest.java": ""}, stack="java"), PASS)
+        self.assertEqual(status(checks.e3, {"src/test/java/x/TaskTest.java": ""}, stack="java"), FAIL)
+        self.assertEqual(status(checks.e3, {".golangci.yml": "linters:\n  enable:\n    - depguard\n"}, stack="go"), PASS)
+        self.assertEqual(status(checks.e3, {".golangci.yml": "linters:\n  default: none\n"}, stack="go"), FAIL)
+        self.assertEqual(status(checks.e3, {".dependency-cruiser.cjs": ""}, stack="js"), PASS)
+        self.assertEqual(status(checks.e3, {"package.json": "{}"}, stack="js"), FAIL)
+        self.assertEqual(status(checks.e3, {"tests/test_layering.py": ""}, stack="python"), PASS)
+        self.assertEqual(status(checks.e3, {"tests/test_x.py": ""}, stack="python"), FAIL)
+        self.assertEqual(status(checks.e3, {}, stack="other"), NA)
+
+
+class SecurityChecks(unittest.TestCase):
+    WF = ".github/workflows/ci.yml"
+
+    def test_s1_threat_model(self):
+        self.assertEqual(status(checks.s1, {"docs/SECURITY.md": "x"}), PASS)
+        self.assertEqual(status(checks.s1, {"SECURITY.md": "x"}), FAIL)
+
+    def test_s2_actions_pinned_to_a_commit(self):
+        sha = "a" * 40
+        self.assertEqual(status(checks.s2, {self.WF: "    - uses: actions/checkout@%s # v4\n" % sha}), PASS)
+        self.assertEqual(status(checks.s2, {self.WF: "    - uses: actions/checkout@v4\n"}), FAIL)
+        self.assertEqual(status(checks.s2, {self.WF: "      uses: ./.github/workflows/x.yml\n"}), PASS)
+        self.assertEqual(status(checks.s2, {self.WF: "    - uses: 'org/act@main'\n"}), FAIL)
+        self.assertEqual(status(checks.s2, {}), NA)
+
+    def test_s3_every_workflow_sets_permissions(self):
+        self.assertEqual(status(checks.s3, {self.WF: "permissions:\n  contents: read\njobs: {}\n"}), PASS)
+        self.assertEqual(status(checks.s3, {self.WF: "jobs:\n  a:\n    permissions:\n      contents: read\n"}), PASS)
+        self.assertEqual(status(checks.s3, {self.WF: "jobs: {}\n"}), FAIL)
+        self.assertEqual(status(checks.s3, {}), NA)
+
+    def test_s4_pull_request_template(self):
+        self.assertEqual(status(checks.s4, {".github/PULL_REQUEST_TEMPLATE.md": "x"}), PASS)
+        self.assertEqual(status(checks.s4, {}), FAIL)
+
+
+class Tiers(unittest.TestCase):
+    def test_checks_outside_the_tier_are_not_applied(self):
+        results = {r.check: r.status for r in checks.run_all(FakeRepo({}), "C", "other", STD)}
+        for check_id in ("E1", "E2", "E3", "S1", "S4"):
+            self.assertEqual(results[check_id], NA)
+        self.assertEqual(results["F1"], FAIL)
+
+    def test_a_complete_repo_passes_everything(self):
+        files = {
+            "AGENTS.md": GOOD,
+            "CLAUDE.md": "@AGENTS.md\n",
+            "Makefile": "check:\n\ttrue\n",
+            ".github/workflows/ci.yml": "permissions:\n  contents: read\nsteps:\n  - uses: a/b@%s\n  - run: make check\n" % ("b" * 40),
+            ".github/pull_request_template.md": "x",
+            "docs/SECURITY.md": "x",
+            "src/test/java/ArchitectureTest.java": "",
+        }
+        results = checks.run_all(FakeRepo(files), "A", "java", STD)
+        self.assertEqual([r for r in results if r.status == FAIL], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

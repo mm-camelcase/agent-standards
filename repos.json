@@ -1,0 +1,31 @@
+{
+  "owner": "mm-camelcase",
+  "repos": [
+    {"name": "agentgate", "tier": "A", "stack": "go"},
+    {"name": "code-factory", "tier": "A", "stack": "other"},
+    {"name": "camelcase-agent", "tier": "A", "stack": "python"},
+    {"name": "site", "tier": "A", "stack": "js"},
+    {"name": "codex-agent-keypad", "tier": "A", "stack": "js"},
+    {"name": "task-api-demo", "tier": "A", "stack": "java"},
+    {"name": "weather-bridge-mcp", "tier": "A", "stack": "java"},
+
+    {"name": "agent-standards", "tier": "B", "stack": "python"},
+    {"name": "user-service", "tier": "B", "stack": "java"},
+    {"name": "todo-service", "tier": "B", "stack": "java"},
+    {"name": "demo-app", "tier": "B", "stack": "js"},
+    {"name": "detectodog", "tier": "B", "stack": "other"},
+    {"name": "aws-infra-demo", "tier": "B", "stack": "other"},
+    {"name": "featureflags-awsappconfig", "tier": "B", "stack": "java"},
+    {"name": "java-design-patterns", "tier": "B", "stack": "java"},
+
+    {"name": "resume", "tier": "C", "stack": "other"},
+    {"name": "k8s-devenv", "tier": "C", "stack": "other"},
+    {"name": "k8s-remote-devenv", "tier": "C", "stack": "other"},
+    {"name": "optimised-java", "tier": "C", "stack": "other"},
+    {"name": "gpu-cost-optimisation", "tier": "C", "stack": "other"},
+    {"name": "lambdas-tutorial", "tier": "C", "stack": "other"},
+    {"name": "media-hub", "tier": "C", "stack": "other"},
+    {"name": "mm-camelcase", "tier": "C", "stack": "other"},
+    {"name": "mm-camelcase.github.io", "tier": "C", "stack": "other"}
+  ]
+}

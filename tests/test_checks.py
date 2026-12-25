@@ -140,6 +140,7 @@ class SecurityChecks(unittest.TestCase):
         self.assertEqual(status(checks.s2, {self.WF: "    - uses: actions/checkout@%s # v4\n" % sha}), PASS)
         self.assertEqual(status(checks.s2, {self.WF: "    - uses: actions/checkout@v4\n"}), FAIL)
         self.assertEqual(status(checks.s2, {self.WF: "      uses: ./.github/workflows/x.yml\n"}), PASS)
+        self.assertEqual(status(checks.s2, {self.WF: "    - uses: $/.github/actions/home\n"}), PASS)
         self.assertEqual(status(checks.s2, {self.WF: "    - uses: 'org/act@main'\n"}), FAIL)
         self.assertEqual(status(checks.s2, {}), NA)
 

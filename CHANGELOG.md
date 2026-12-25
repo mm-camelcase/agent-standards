@@ -7,3 +7,4 @@
 - Templates for `AGENTS.md`, `CLAUDE.md`, `docs/SECURITY.md` and the pull request template.
 - Audit tool with 14 checks.
 - Watch list of sources, all read on this date.
+- README rewritten around an overview diagram. Tests keep its tables in line with the code.

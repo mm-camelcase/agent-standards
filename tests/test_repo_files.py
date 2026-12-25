@@ -1,9 +1,12 @@
 """This repo must meet its own standard, and the templates must match the shared block."""
 
+import re
 import unittest
 from pathlib import Path
+from xml.etree import ElementTree
 
-from audit.checks import FAIL, f3, f4, f5, f6, normalise, parse_block, run_all
+from audit.checks import CHECKS, FAIL, f3, f4, f5, f6, parse_block, run_all
+from audit.report import to_markdown
 from audit.views import LocalRepo, load_repos, load_standard
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,6 +53,51 @@ class Templates(unittest.TestCase):
         for repo in config["repos"]:
             self.assertIn(repo["tier"], "ABC")
             self.assertIn(repo["stack"], ("java", "go", "js", "python", "other"))
+
+
+
+class Readme(unittest.TestCase):
+    """The README repeats facts from the code. These tests keep it true."""
+
+    def setUp(self):
+        self.std = load_standard(ROOT)
+        self.text = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    def test_it_shows_every_shared_line(self):
+        lines = self.std.block_body.splitlines()
+        self.assertEqual(len(lines), 10, "The README says ten lines. Change its wording too.")
+        for line in lines:
+            tier, rule = line[2:].split(": ", 1)
+            row = "**%s** | %s |" % (tier, rule[0].upper() + rule[1:])
+            self.assertIn(row, self.text, "README is missing or misquotes: " + line)
+
+    def test_it_lists_every_check_with_its_tiers(self):
+        for check in CHECKS:
+            cells = " | ".join("\u25cf" if tier in check.tiers else "" for tier in "ABC")
+            row = "| %s | %s | %s |" % (check.id, check.title, cells)
+            self.assertIn(row, self.text, "README check table is out of date for " + check.id)
+        self.assertIn("checks-%d-" % len(CHECKS), self.text, "The badge has the wrong number of checks.")
+        self.assertIn("%d checks." % len(CHECKS), self.text)
+
+    def test_its_sample_output_is_this_repos_real_result(self):
+        repo = {"name": "agent-standards", "tier": "B", "stack": "python"}
+        table = to_markdown([(repo, run_all(LocalRepo(ROOT), "B", "python", self.std))])
+        row = [line for line in table.splitlines() if line.startswith("| `agent-standards`")][0]
+        self.assertIn(row, self.text, "README sample output no longer matches the audit.")
+
+    def test_its_local_links_and_images_exist(self):
+        targets = re.findall(r'(?:src|href)="([^"]+)"', self.text) + re.findall(r"\]\(([^)]+)\)", self.text)
+        for target in targets:
+            if target.startswith(("http://", "https://", "#")):
+                continue
+            self.assertTrue((ROOT / target).exists(), "README points at a missing file: " + target)
+
+    def test_images_are_well_formed(self):
+        for path in sorted(ROOT.glob("docs/img/*.svg")):
+            ElementTree.parse(path)
+            text = path.read_text(encoding="utf-8")
+            self.assertNotIn("\u2014", text, path.name)
+            self.assertNotIn("\u2013", text, path.name)
 
 
 if __name__ == "__main__":

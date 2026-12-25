@@ -7,3 +7,4 @@
 - Templates for `AGENTS.md`, `CLAUDE.md`, `docs/SECURITY.md` and the pull request template.
 - Audit tool with 14 checks.
 - Watch list of sources, all read on this date.
+- E3 accepts a small import test (`tests/layering.test.js` or `.ts`) for JavaScript and TypeScript, so a repo with no dependencies can keep none. E3 now also says to prove the test can fail.

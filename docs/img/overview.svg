@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 478" role="img" aria-labelledby="ov-title ov-desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+  <title id="ov-title">How agent-standards works</title>
+  <desc id="ov-desc">This repo holds the shared parts: the standard, ten shared lines, templates and the audit. Each repo holds only what is special to it. The ten lines are copied into each repo's AGENTS.md. The audit reads every repo, writes to none, and prints a table of gaps and a checklist.</desc>
+  <defs>
+    <marker id="head-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#3fb950"/></marker>
+    <marker id="head-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#58a6ff"/></marker>
+    <style>
+      .label { font-size: 11px; font-weight: 600; letter-spacing: 1.4px; fill: #8b949e; }
+      .title { font-size: 18px; font-weight: 600; fill: #e6edf3; }
+      .file  { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace; font-size: 15px; font-weight: 600; fill: #e6edf3; }
+      .note  { font-size: 13px; fill: #8b949e; }
+      .card  { fill: #161b22; stroke: #30363d; }
+      .row   { fill: #0d1117; stroke: #30363d; }
+      .green { fill: rgba(46,160,67,0.14); stroke: rgba(63,185,80,0.6); }
+      .blue  { fill: rgba(56,139,253,0.12); stroke: rgba(88,166,255,0.6); }
+    </style>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="799" height="477" rx="14" fill="#0d1117" stroke="#30363d"/>
+
+  <!-- this repo -->
+  <rect class="card" x="24" y="24" width="318" height="328" rx="10"/>
+  <text class="label" x="40" y="50">THIS REPO</text>
+  <text class="title" x="40" y="76">The shared parts</text>
+
+  <rect class="row" x="38" y="96" width="290" height="54" rx="8"/>
+  <text class="file" x="52" y="119">STANDARD.md</text>
+  <text class="note" x="52" y="138">14 rules, each with a source</text>
+
+  <rect class="row green" x="38" y="158" width="290" height="54" rx="8"/>
+  <text class="file" x="52" y="181">shared/rules-block.md</text>
+  <text class="note" x="52" y="200">ten lines of limits</text>
+
+  <rect class="row" x="38" y="220" width="290" height="54" rx="8"/>
+  <text class="file" x="52" y="243">templates/</text>
+  <text class="note" x="52" y="262">starting files for a repo</text>
+
+  <rect class="row blue" x="38" y="282" width="290" height="54" rx="8"/>
+  <text class="file" x="52" y="305">audit/</text>
+  <text class="note" x="52" y="324">reads every repo, writes to none</text>
+
+  <!-- each repo -->
+  <rect class="card" x="466" y="40" width="310" height="328" rx="10" opacity="0.45"/>
+  <rect class="card" x="458" y="32" width="310" height="328" rx="10" opacity="0.7"/>
+  <rect class="card" x="450" y="24" width="310" height="328" rx="10"/>
+  <text class="label" x="466" y="50">EACH REPO</text>
+  <text class="title" x="466" y="76">Only what is special to it</text>
+
+  <rect class="row" x="464" y="96" width="282" height="54" rx="8"/>
+  <text class="file" x="478" y="119">CLAUDE.md</text>
+  <text class="note" x="478" y="138">one line that imports AGENTS.md</text>
+
+  <rect class="row green" x="464" y="158" width="282" height="54" rx="8"/>
+  <text class="file" x="478" y="181">AGENTS.md</text>
+  <rect x="606" y="166" width="128" height="22" rx="11" fill="rgba(46,160,67,0.25)" stroke="rgba(63,185,80,0.7)"/>
+  <text x="670" y="181" text-anchor="middle" font-size="12" font-weight="600" fill="#3fb950">ten shared lines</text>
+  <text class="note" x="478" y="200">commands, layers, its own rules</text>
+
+  <rect class="row" x="464" y="220" width="282" height="54" rx="8"/>
+  <text class="file" x="478" y="243">make check</text>
+  <text class="note" x="478" y="262">tests, lint and a layering test</text>
+
+  <rect class="row" x="464" y="282" width="282" height="54" rx="8"/>
+  <text class="file" x="478" y="305">docs/SECURITY.md</text>
+  <text class="note" x="478" y="324">its own short threat model</text>
+
+  <!-- links between the two -->
+  <path d="M330 185H460" stroke="#3fb950" stroke-width="2" fill="none" marker-end="url(#head-green)"/>
+  <text x="396" y="176" text-anchor="middle" font-size="13" font-weight="600" fill="#3fb950">copied</text>
+  <path d="M330 309H446" stroke="#58a6ff" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#head-blue)"/>
+  <text x="396" y="300" text-anchor="middle" font-size="13" font-weight="600" fill="#58a6ff">read only</text>
+
+  <!-- what the audit gives back -->
+  <path d="M80 338V370" stroke="#58a6ff" stroke-width="2" fill="none" marker-end="url(#head-blue)"/>
+  <rect class="card" x="24" y="376" width="752" height="78" rx="10"/>
+
+  <text class="label" x="44" y="400">RUN</text>
+  <text class="file" x="44" y="422" fill="#58a6ff" style="fill:#58a6ff">python3 -m audit</text>
+  <text class="note" x="44" y="441">14 checks on every repo</text>
+
+  <path d="M266 407l8 8-8 8" stroke="#484f58" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text class="label" x="300" y="400">GET</text>
+  <text x="300" y="422" font-size="15" font-weight="600" fill="#e6edf3">A table of gaps</text>
+  <text class="note" x="300" y="441">one row for each repo</text>
+
+  <path d="M514 407l8 8-8 8" stroke="#484f58" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text class="label" x="548" y="400">TRACK</text>
+  <text x="548" y="422" font-size="15" font-weight="600" fill="#e6edf3">A checklist</text>
+  <text class="note" x="548" y="441">one box for each gap</text>
+</svg>

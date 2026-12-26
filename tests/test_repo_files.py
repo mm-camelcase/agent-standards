@@ -76,7 +76,6 @@ class Readme(unittest.TestCase):
             cells = " | ".join("\u25cf" if tier in check.tiers else "" for tier in "ABC")
             row = "| %s | %s | %s |" % (check.id, check.title, cells)
             self.assertIn(row, self.text, "README check table is out of date for " + check.id)
-        self.assertIn("checks-%d-" % len(CHECKS), self.text, "The badge has the wrong number of checks.")
         self.assertIn("%d checks." % len(CHECKS), self.text)
 
     def test_its_sample_output_is_this_repos_real_result(self):

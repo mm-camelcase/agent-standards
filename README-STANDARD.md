@@ -1,0 +1,122 @@
+# The README standard
+
+Version 1, 26 December 2026.
+
+One shape for every `README.md`, so a person or an agent knows where to look. `STANDARD.md` covers `AGENTS.md`. This file covers the README.
+
+A rule marked **Source** rests on a public page. A rule marked **Choice** is a house decision with no outside source. Checks are by review for now. The audit does not read READMEs yet.
+
+## The shape
+
+````markdown
+# Name
+
+One or two sentences: what it is and what it does.
+
+| | |
+| --- | --- |
+| **Status** | What is true today, in a few words |
+| **Stack** | The main languages and tools |
+| **Run it** | The one command, or a link to `## Run it` |
+| **Check it** | The check command, and the CI badge if there is one |
+| **For agents** | [`AGENTS.md`](AGENTS.md) |
+| **Licence** | [MIT](LICENSE) |
+
+> [!NOTE]
+> The one caveat a reader must know first. Leave it out if there is none.
+
+(the overview picture, on repos the site links to)
+
+## What it shows
+## Run it
+(the project's own sections)
+## Limits
+## Work on it
+## Related
+## Licence
+````
+
+## The top of the page
+
+**R1. The title is a plain `#` heading with the project's name.** No emoji, no HTML, one top-level heading.
+Why: anything that reads the raw file sees every HTML tag as text. A centred header is about 20 lines of tags before the first fact. Source: [agents.md](https://agents.md/), [GitHub style guide](https://docs.github.com/en/contributing/style-guide-and-content-model/style-guide).
+
+**R2. One or two sentences under the title say what it is.**
+Why: every well-regarded README counted for this standard does it, and web readers cut long pages short, so the facts go first. Source: [GitHub: About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes), [Claude Code tools](https://code.claude.com/docs/en/tools-reference).
+
+**R3. Then the fact card: a two-column table with six rows in this order. Status, Stack, Run it, Check it, For agents, Licence.**
+Keep all six rows. A row that does not apply says so in plain words, such as "Nothing to run. These are notes." or "No licence file."
+Why: the same facts in the same place in every repo. Choice.
+
+**R4. Status says what is true today.** For example: working demo, prototype, notes, hosted demo offline. Link to `## Limits` when there is a caveat.
+Why: the shared rules block says "keep README claims in line with what the code does". Source: [Google's README guide](https://github.com/google/styleguide/blob/gh-pages/docguide/READMEs.md) asks for status.
+
+**R5. At most three badges, and each one is live.** The CI badge goes in the Check it row, and only where a check workflow exists. No badges that only name a tool. The Stack row does that.
+Why: "What real value is this badge providing to the typical viewer?" Source: [Art of README](https://web.archive.org/web/20260615180708/https://github.com/hackergrrl/art-of-readme), [curl mailing list](https://curl.se/mail/lib-2022-10/0050.html).
+
+**R6. At most two callouts on the page.**
+Why: GitHub says to limit them to one or two. Source: [GitHub basic syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax).
+
+## Pictures
+
+**R7. Repos the site links to get one overview picture, straight after the fact card.**
+It is a drawn SVG in the shared look, in a light and a dark version, swapped with `<picture>`. The files live in the repo at `docs/readme/overview-light.svg` and `docs/readme/overview-dark.svg`. It is drawn tall, so it reads at phone width. It shows only what is true of the code today.
+Why: one strong picture near the top is what the good READMEs share, and a wide picture cannot be read on a phone. Source: [GitHub quickstart](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github) for `<picture>`. The look is a Choice.
+
+**R8. Every image has alt text that says what it shows. A diagram's facts are also in the text.**
+Why: a screen reader, a crawler and an agent get the alt text and nothing else. Source: [GitHub style guide](https://docs.github.com/en/contributing/style-guide-and-content-model/style-guide), [W3C on complex images](https://www.w3.org/WAI/tutorials/images/complex/).
+
+**R9. Diagrams in the body are Mermaid, with no emoji inside.**
+Why: Mermaid is text, so a model can read it and a diff shows what changed. Source: [GitHub diagrams](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams).
+
+**R10. Nothing moves above the fact card. Videos live in `media-hub` and are linked through a still image.**
+Why: GitHub does not play video hosted elsewhere, and moving content that starts by itself needs a way to pause it. Source: [GitHub anonymized URLs](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-anonymized-urls), [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html).
+
+## Sections
+
+**R11. The sections have these names and this order: What it shows, Run it, the project's own sections, Limits, Work on it, Related, Licence.**
+A section with nothing to say is left out. `Licence` stays out when there is no licence file.
+Why: before this standard, "how to run it" had eleven names. A fixed order is what [standard-readme](https://github.com/RichardLitt/standard-readme/blob/main/spec.md) asks for. The names are a Choice.
+
+**R12. `What it shows` is three to five bullets. Each one is a claim with a link to the file that proves it.**
+Why: it makes "keep README claims in line with what the code does" checkable. Choice.
+
+**R13. Commands sit in fenced blocks with the language named, with no `$` prompt. Output goes in its own block.**
+Source: [GitHub style guide](https://docs.github.com/en/contributing/style-guide-and-content-model/style-guide).
+
+**R14. `Limits` says plainly what it does not do.**
+Why: a reader who is hiring trusts a project that states its limits. Choice.
+
+**R15. `Work on it` gives the check command, then one line: "Coding agents: read `AGENTS.md` first."**
+The README does not repeat what `AGENTS.md` says.
+Why: agents do not load the README by default, and repeating one file in the other costs tokens without helping. Source: [agents.md](https://agents.md/), [Gloaguen and others, 2026](https://arxiv.org/abs/2602.11988).
+
+**R16. Long reference detail is folded with `<details>`, under a summary that says what is inside.**
+Why: the page stays short for a person, and the text is still in the file for an agent. Source: [GitHub collapsed sections](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/organizing-information-with-collapsed-sections).
+
+## Words
+
+**R17. No emoji in headings or as bullets.**
+Why: screen readers "will not be able to recognize the list as a list". Source: [GitHub accessibility tips](https://github.blog/developer-skills/github/5-tips-for-making-your-github-profile-page-accessible/).
+
+**R18. No hand-written contents list, no rules between sections, no "back to top" links.**
+Why: GitHub builds a contents list from the headings. Source: [GitHub basic syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax).
+
+**R19. Links to files in the repo are relative.**
+Why: GitHub rewrites them for the branch being viewed. Source: [GitHub: About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes).
+
+**R20. Short sentences and plain words. Every claim is true today. No invented numbers, badges or status.** Choice.
+
+## Who holds what
+
+| | `README.md` | `AGENTS.md` |
+| --- | --- | --- |
+| Reader | A person first. An agent that wants to know what this is. | An agent about to change the code. |
+| Holds | What it is, status, one picture, how to run it, how it works, limits, related repos. | Commands, layering, rules, done means, pointers. |
+| Overlap | Only the check command, and one link each way. | |
+
+## Not covered
+
+- The profile page, `mm-camelcase/mm-camelcase`. It introduces a person, not a project.
+- Forks that keep the upstream README.
+- Repos that hold only build output.

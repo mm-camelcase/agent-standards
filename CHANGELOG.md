@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26
+
+- README standard version 1, in `README-STANDARD.md`: one shape for every README. It is checked by review.
+- This README moved to that shape. Its three badges that only stated a fact are gone, and so is the test line that kept one of them in step.
+
 ## 2026-12-25
 
 - Standard version 1: seven file rules, three enforcement rules, four security rules.

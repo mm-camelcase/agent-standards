@@ -1,28 +1,77 @@
 <h1 align="center">agent-standards</h1>
 
 <p align="center">
-  One standard for how coding agents work in my repos.<br>
+  <strong>One standard for how coding agents work in my repos.</strong><br>
   One tool that checks every repo against it.
 </p>
 
 <p align="center">
   <a href="https://github.com/mm-camelcase/agent-standards/actions/workflows/check.yml"><img alt="make check" src="https://github.com/mm-camelcase/agent-standards/actions/workflows/check.yml/badge.svg"></a>
-  <img alt="14 checks" src="https://img.shields.io/badge/checks-14-58a6ff">
-  <img alt="The audit is read only" src="https://img.shields.io/badge/audit-read_only-3fb950">
-  <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-8b949e">
+  <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white">
 </p>
 
 <p align="center">
+  <a href="#run-it">Run it</a> ·
   <a href="STANDARD.md">The standard</a> ·
-  <a href="shared/rules-block.md">The ten lines</a> ·
-  <a href="templates/">Templates</a> ·
-  <a href="SOURCES.md">Sources</a> ·
-  <a href="#status">Status</a>
+  <a href="#the-ten-shared-lines">The ten lines</a> ·
+  <a href="#what-the-audit-checks">What the audit checks</a> ·
+  <a href="#status">Status</a> ·
+  <a href="AGENTS.md">For agents</a>
 </p>
 
 <p align="center">
   <img src="docs/img/overview.svg" width="800" alt="This repo holds the shared parts: the standard, ten shared lines, templates and the audit. Each repo holds only what is special to it. The ten lines are copied into each repo. The audit reads every repo, writes to none, and prints a table of gaps and a checklist.">
 </p>
+
+**Status:** the standard, the templates and the audit are built. Shared CI and a scheduled audit are not. See [Status](#status).
+
+**Stack:** Python 3, standard library only. The audit also needs the `gh` command.
+
+## What it shows
+
+- **Rules with reasons.** Every rule in [STANDARD.md](STANDARD.md) has an ID, a reason, a check and a public source. [SOURCES.md](SOURCES.md) is the list to read again each month.
+- **Ten shared lines, and nothing else copied.** [shared/rules-block.md](shared/rules-block.md) is the only text that goes into every repo. [templates/](templates/) holds the starting files.
+- **An audit that only reads.** 14 checks. The checks in [audit/checks.py](audit/checks.py) are pure functions, and [audit/views.py](audit/views.py) is the only file that touches disk or GitHub.
+- **A README kept true by tests.** [tests/test_repo_files.py](tests/test_repo_files.py) fails if the tables below drift from the code.
+- **One shape for every README.** [README-STANDARD.md](README-STANDARD.md) sets it. This page follows it.
+
+## Run it
+
+It needs Python 3 and the `gh` command, signed in. It has no other dependencies. It only reads.
+
+Every repo in [repos.json](repos.json):
+
+```bash
+python3 -m audit
+```
+
+One repo from the list:
+
+```bash
+python3 -m audit --only task-api-demo
+```
+
+A checkout on disk:
+
+```bash
+python3 -m audit --local ../some-repo --tier A --stack java --strict
+```
+
+It prints a table, then the gaps for each repo. This is the real output for this repo:
+
+| Repo | Tier | F1 | F2 | F3 | F4 | F5 | F6 | F7 | E1 | E2 | E3 | S1 | S2 | S3 | S4 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `agent-standards` | B | ok | ok | ok | ok | ok | ok | ok | ok | - | - | - | ok | ok | - |
+
+Gaps look like this. The repo name is an example:
+
+> **`some-service`** (tier A)
+>
+> - F2: CLAUDE.md has no `@AGENTS.md` line
+> - E3: no layering test: expected an ArchUnit test
+> - S2: 2 action(s) not pinned to a commit, e.g. actions/checkout@v4
+
+`--format checklist` prints a task list for a tracking issue. `--format json` prints the raw results. `--strict` exits with 1 if any check fails.
 
 ## Why
 
@@ -83,44 +132,6 @@ Not every repo needs every check, so each repo has a tier:
 
 For tier C, F4 asks only for a `## Rules` heading.
 
-## Run it
-
-It needs Python 3 and the `gh` command, signed in. It has no other dependencies. It only reads.
-
-Every repo in [repos.json](repos.json):
-
-```bash
-python3 -m audit
-```
-
-One repo from the list:
-
-```bash
-python3 -m audit --only task-api-demo
-```
-
-A checkout on disk:
-
-```bash
-python3 -m audit --local ../some-repo --tier A --stack java --strict
-```
-
-It prints a table, then the gaps for each repo. This is the real output for this repo:
-
-| Repo | Tier | F1 | F2 | F3 | F4 | F5 | F6 | F7 | E1 | E2 | E3 | S1 | S2 | S3 | S4 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `agent-standards` | B | ok | ok | ok | ok | ok | ok | ok | ok | - | - | - | ok | ok | - |
-
-Gaps look like this. The repo name is an example:
-
-> **`some-service`** (tier A)
->
-> - F2: CLAUDE.md has no `@AGENTS.md` line
-> - E3: no layering test: expected an ArchUnit test
-> - S2: 2 action(s) not pinned to a commit, e.g. actions/checkout@v4
-
-`--format checklist` prints a task list for a tracking issue. `--format json` prints the raw results. `--strict` exits with 1 if any check fails.
-
 ## Bring a repo up to the standard
 
 1. Copy [templates/AGENTS.md](templates/AGENTS.md) to the repo root and replace every line in angle brackets. Keep the shared block as it is.
@@ -128,6 +139,7 @@ Gaps look like this. The repo name is an example:
 3. For a tier A repo, also copy [templates/SECURITY.md](templates/SECURITY.md) to `docs/SECURITY.md` and [templates/pull_request_template.md](templates/pull_request_template.md) to `.github/`.
 4. Add `make check`, have CI run it, and add the layering test for the stack.
 5. Run the audit on the checkout until it is clean.
+6. Give the README the shape in [README-STANDARD.md](README-STANDARD.md).
 
 ## Use it for your own repos
 
@@ -137,27 +149,12 @@ The rules are one person's choices. Each one says why it is there, so change the
 
 There is no licence yet. Until one is added, this repo is for reading.
 
-## What is in this repo
-
-```text
-STANDARD.md              the rules, each with its check and source
-SOURCES.md               what to read each month, and how a rule gets in or out
-shared/rules-block.md    the ten lines
-templates/               starting files for a repo
-repos.json               which repos to audit, and their tiers
-audit/
-  checks.py              the checks: pure functions, no disk or network
-  views.py               the only file that reads disk or GitHub
-  report.py              turns results into a table, JSON or a checklist
-tests/                   tests for the checks, the layering and this README
-docs/SECURITY.md         what could go wrong with this repo
-```
-
 ## Status
 
 | Part | State |
 | --- | --- |
 | The standard, version 1 | Built |
+| The README standard, version 1 | Built. Checked by review. The audit does not read READMEs yet. |
 | Templates | Built |
 | Audit tool, with tests | Built. 14 checks. Reads GitHub or a local checkout. |
 | CI on this repo | Built. Runs `make check`. |
@@ -168,7 +165,24 @@ docs/SECURITY.md         what could go wrong with this repo
 | Licence | Not chosen. |
 | Repos that meet the standard | See the [tracking issue](https://github.com/mm-camelcase/agent-standards/issues/2). |
 
-## Sources
+## Limits
+
+- A rules file is advice to an agent. It cannot ensure anything. Where a rule must hold, the standard asks for a test or a lint rule that fails.
+- The rules are one person's choices.
+- The shared CI workflow, the script that refreshes the ten lines, the scheduled audit and the plugin are not built. See [Status](#status).
+- The README standard is checked by review. The audit does not read READMEs yet.
+
+## Work on it
+
+```bash
+make check
+```
+
+`make check` runs the tests, then the audit on this repo itself. The tests cover the checks, the layering and this README.
+
+Coding agents: read [`AGENTS.md`](AGENTS.md) first. It has the commands, the layering rule and the limits for this repo.
+
+## Related
 
 Every rule links to its source in [STANDARD.md](STANDARD.md). [SOURCES.md](SOURCES.md) is the list to read again each month. These shaped the standard most:
 

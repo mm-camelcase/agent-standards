@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26
+
+- README standard version 2, in `README-STANDARD.md`: one shape for every README. A centred header with a tagline, a badge row and a link row, then Status and Stack as two lines of text. It is checked by review. Version 1, a table of facts under a plain title, was drafted the same day and was never merged.
+- This README moved to that shape. Its three badges that stated a count or a fact are gone, and one technology badge is in the badge row. The test line that kept one of the old badges in step is replaced by one that fails if a badge carries a number or a label.
+
 ## 2026-12-25
 
 - Standard version 1: seven file rules, three enforcement rules, four security rules.

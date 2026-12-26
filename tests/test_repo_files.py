@@ -76,8 +76,14 @@ class Readme(unittest.TestCase):
             cells = " | ".join("\u25cf" if tier in check.tiers else "" for tier in "ABC")
             row = "| %s | %s | %s |" % (check.id, check.title, cells)
             self.assertIn(row, self.text, "README check table is out of date for " + check.id)
-        self.assertIn("checks-%d-" % len(CHECKS), self.text, "The badge has the wrong number of checks.")
         self.assertIn("%d checks." % len(CHECKS), self.text)
+
+    def test_its_badges_name_a_technology_and_nothing_else(self):
+        badges = re.findall(r'img\.shields\.io/badge/([^"?)\s]+)', self.text)
+        self.assertLessEqual(len(badges), 3, "README-STANDARD.md R5 allows three technology badges.")
+        for badge in badges:
+            name = badge.rsplit("-", 1)[0]
+            self.assertNotRegex(name, r"[\d-]", "A badge with a number or a label goes out of date. Say it in text: " + badge)
 
     def test_its_sample_output_is_this_repos_real_result(self):
         repo = {"name": "agent-standards", "tier": "B", "stack": "python"}

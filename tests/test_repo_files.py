@@ -77,6 +77,7 @@ class Readme(unittest.TestCase):
             row = "| %s | %s | %s |" % (check.id, check.title, cells)
             self.assertIn(row, self.text, "README check table is out of date for " + check.id)
         self.assertIn("%d checks." % len(CHECKS), self.text)
+        self.assertNotIn("img.shields.io/badge/", self.text, "A hand-kept badge goes out of date. Say it in text.")
 
     def test_its_sample_output_is_this_repos_real_result(self):
         repo = {"name": "agent-standards", "tier": "B", "stack": "python"}

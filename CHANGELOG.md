@@ -3,7 +3,7 @@
 ## 2026-12-26
 
 - README standard version 1, in `README-STANDARD.md`: one shape for every README. It is checked by review.
-- This README moved to that shape. Its three badges that only stated a fact are gone, and so is the test line that kept one of them in step.
+- This README moved to that shape. Its three badges that only stated a fact are gone. The test line that kept one of them in step is replaced by one that fails if a hand-kept badge comes back.
 
 ## 2026-12-25
 

@@ -223,8 +223,10 @@ def e3(repo, tier, stack, std):
         ok = any("depguard" in (repo.read(p) or "") for p in configs)
         want = "`depguard` in the lint config"
     elif stack == "js":
-        ok = any(p.split("/")[-1].startswith(".dependency-cruiser.") for p in paths)
-        want = "a dependency-cruiser config"
+        ok = any(p.split("/")[-1].startswith(".dependency-cruiser.") for p in paths) or any(
+            re.search(r"(^|/)tests?/layering\.test\.(js|mjs|cjs|ts)$", p) for p in paths
+        )
+        want = "a dependency-cruiser config or `tests/layering.test.js`"
     elif stack == "python":
         ok = ".importlinter" in paths or any(
             re.search(r"(^|/)tests?/test_layering\.py$", p) for p in paths

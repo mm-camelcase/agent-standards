@@ -52,7 +52,8 @@ Why: an agent needs one command that returns pass or fail. Source: [Claude Code 
 Why: the agent, the owner and CI should mean the same thing by "it passes". Source: [OpenAI harness engineering](https://openai.com/index/harness-engineering/). Check: audit E2.
 
 **E3. The layering rule is a test, not a sentence.**
-Java: ArchUnit. Go: `depguard`. JavaScript and TypeScript: dependency-cruiser. Python: import-linter or a small import test.
+Java: ArchUnit. Go: `depguard`. JavaScript and TypeScript: dependency-cruiser or a small import test. Python: import-linter or a small import test.
+Prove the test can fail before you trust it: plant a forbidden import and see it reported.
 Why: a rules file is context, not enforcement. Rules that must hold belong in code, with a failure message that says how to fix it. Sources: [Claude Code memory docs](https://code.claude.com/docs/en/memory), [OpenAI harness engineering](https://openai.com/index/harness-engineering/). Check: audit E3.
 
 ## Security

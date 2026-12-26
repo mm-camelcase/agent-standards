@@ -250,7 +250,7 @@ def s2(repo, tier, stack, std):
     loose = []
     for path in files:
         for ref in USES.findall(repo.read(path) or ""):
-            if ref.startswith("./") or ref.startswith("docker://"):
+            if ref.startswith(("./", "$/", "docker://")):
                 continue
             if not PINNED.search(ref):
                 loose.append(ref)

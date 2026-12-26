@@ -1,19 +1,31 @@
-# agent-standards
+<h1 align="center">agent-standards</h1>
 
-One standard for how coding agents work in my repos, and one tool that checks every repo against it.
+<p align="center">
+  <strong>One standard for how coding agents work in my repos.</strong><br>
+  One tool that checks every repo against it.
+</p>
 
-| | |
-| --- | --- |
-| **Status** | The standard, the templates and the audit are built. Shared CI and a scheduled audit are not. See [Status](#status). |
-| **Stack** | Python 3, standard library only. The audit also needs the `gh` command. |
-| **Run it** | `python3 -m audit` |
-| **Check it** | `make check` [![make check](https://github.com/mm-camelcase/agent-standards/actions/workflows/check.yml/badge.svg)](https://github.com/mm-camelcase/agent-standards/actions/workflows/check.yml) |
-| **For agents** | [`AGENTS.md`](AGENTS.md) |
-| **Licence** | No licence file. Until one is added, this repo is for reading. |
+<p align="center">
+  <a href="https://github.com/mm-camelcase/agent-standards/actions/workflows/check.yml"><img alt="make check" src="https://github.com/mm-camelcase/agent-standards/actions/workflows/check.yml/badge.svg"></a>
+  <img alt="Python" src="https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white">
+</p>
+
+<p align="center">
+  <a href="#run-it">Run it</a> ·
+  <a href="STANDARD.md">The standard</a> ·
+  <a href="#the-ten-shared-lines">The ten lines</a> ·
+  <a href="#what-the-audit-checks">What the audit checks</a> ·
+  <a href="#status">Status</a> ·
+  <a href="AGENTS.md">For agents</a>
+</p>
 
 <p align="center">
   <img src="docs/img/overview.svg" width="800" alt="This repo holds the shared parts: the standard, ten shared lines, templates and the audit. Each repo holds only what is special to it. The ten lines are copied into each repo. The audit reads every repo, writes to none, and prints a table of gaps and a checklist.">
 </p>
+
+**Status:** the standard, the templates and the audit are built. Shared CI and a scheduled audit are not. See [Status](#status).
+
+**Stack:** Python 3, standard library only. The audit also needs the `gh` command.
 
 ## What it shows
 

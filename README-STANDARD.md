@@ -1,6 +1,6 @@
 # The README standard
 
-Version 1, 26 December 2026.
+Version 2, 26 December 2026.
 
 One shape for every `README.md`, so a person or an agent knows where to look. `STANDARD.md` covers `AGENTS.md`. This file covers the README.
 
@@ -9,23 +9,29 @@ A rule marked **Source** rests on a public page. A rule marked **Choice** is a h
 ## The shape
 
 ````markdown
-# Name
+<h1 align="center">Name</h1>
 
-One or two sentences: what it is and what it does.
+<p align="center">
+  <strong>The tagline: what it is, in one line.</strong><br>
+  One or two sentences: what it does.
+</p>
 
-| | |
-| --- | --- |
-| **Status** | What is true today, in a few words |
-| **Stack** | The main languages and tools |
-| **Run it** | The one command, or a link to `## Run it` |
-| **Check it** | The check command, and the CI badge if there is one |
-| **For agents** | [`AGENTS.md`](AGENTS.md) |
-| **Licence** | [MIT](LICENSE) |
+<p align="center">
+  (the live check badge, then up to three technology badges)
+</p>
 
-> [!NOTE]
-> The one caveat a reader must know first. Leave it out if there is none.
+<p align="center">
+  <a href="#run-it">Run it</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#limits">Limits</a> ·
+  <a href="AGENTS.md">For agents</a>
+</p>
 
 (the overview picture, on repos the site links to)
+
+**Status:** what is true today, with the one caveat a reader must know first.
+
+**Stack:** the main languages and tools, with their versions.
 
 ## What it shows
 ## Run it
@@ -38,28 +44,32 @@ One or two sentences: what it is and what it does.
 
 ## The top of the page
 
-**R1. The title is a plain `#` heading with the project's name.** No emoji, no HTML, one top-level heading.
-Why: anything that reads the raw file sees every HTML tag as text. A centred header is about 20 lines of tags before the first fact. Source: [agents.md](https://agents.md/), [GitHub style guide](https://docs.github.com/en/contributing/style-guide-and-content-model/style-guide).
+**R1. The title is a centred `<h1>` with the project's name.** No emoji, one top-level heading.
+Why: the owner chose a showcase top. It has a cost: anything that reads the raw file meets about 25 lines of tags before the first plain sentence. R4 keeps that cost small. Choice.
 
-**R2. One or two sentences under the title say what it is.**
-Why: every well-regarded README counted for this standard does it, and web readers cut long pages short, so the facts go first. Source: [GitHub: About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes), [Claude Code tools](https://code.claude.com/docs/en/tools-reference).
+**R2. Under the title, a centred block: a bold tagline, then one or two sentences that say what it is.**
+Why: every well-regarded README counted for this standard says what it is first, and web readers cut long pages short. Source: [GitHub: About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes), [Claude Code tools](https://code.claude.com/docs/en/tools-reference).
 
-**R3. Then the fact card: a two-column table with six rows in this order. Status, Stack, Run it, Check it, For agents, Licence.**
-Keep all six rows. A row that does not apply says so in plain words, such as "Nothing to run. These are notes." or "No licence file."
-Why: the same facts in the same place in every repo. Choice.
+**R3. One row of links under the badges: up to six of the page's own sections, then "For agents".**
+"For agents" points at `AGENTS.md`, or at `CLAUDE.md` in a repo that has no `AGENTS.md`.
+Why: a reader on a phone gets to the part they came for in one tap. GitHub builds a contents list too, but it sits behind a button. Choice.
 
-**R4. Status says what is true today.** For example: working demo, prototype, notes, hosted demo offline. Link to `## Limits` when there is a caveat.
-Why: the shared rules block says "keep README claims in line with what the code does". Source: [Google's README guide](https://github.com/google/styleguide/blob/gh-pages/docguide/READMEs.md) asks for status.
+**R4. The header ends with two lines of plain text: `**Status:**` and `**Stack:**`.**
+Status says what is true today, for example working demo, prototype, notes, hosted demo offline. The main caveat goes in the same line, with a link to `## Limits`. Stack names the main languages and tools, with their versions.
+The other facts have fixed homes. How to run it is in `## Run it`. The check command is in `## Work on it`. The licence is in `## Licence`, and a repo with no licence file says so in `## Limits`.
+Why: the same facts in the same place in every repo, in text a raw reader can use. The shared rules block says "keep README claims in line with what the code does". Source: [Google's README guide](https://github.com/google/styleguide/blob/gh-pages/docguide/READMEs.md) asks for status. The two lines are a Choice.
 
-**R5. At most three badges, and each one is live.** The CI badge goes in the Check it row, and only where a check workflow exists. No badges that only name a tool. The Stack row does that.
-Why: "What real value is this badge providing to the typical viewer?" Source: [Art of README](https://web.archive.org/web/20260615180708/https://github.com/hackergrrl/art-of-readme), [curl mailing list](https://curl.se/mail/lib-2022-10/0050.html).
+**R5. One badge row, with at most four badges.**
+The first is the live check badge, and only where a check workflow exists and reports a result. Then up to three technology badges. Each one is the name of a main technology, with its logo where [Simple Icons](https://simpleicons.org/) has one. A technology badge carries no version, no number and no status, and the Stack line names the same technology in words.
+Why: the owner wants the colour. A version or a count on a badge goes out of date, so those stay in the Stack line. For any other badge the question is still "What real value is this badge providing to the typical viewer?" Source for the limit: [Art of README](https://web.archive.org/web/20260615180708/https://github.com/hackergrrl/art-of-readme), [curl mailing list](https://curl.se/mail/lib-2022-10/0050.html). The technology badges are a Choice.
 
-**R6. At most two callouts on the page.**
+**R6. At most two callouts on the page, and none above the Status line.**
+The main caveat is in the Status line. A callout is for a warning that needs more room.
 Why: GitHub says to limit them to one or two. Source: [GitHub basic syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax).
 
 ## Pictures
 
-**R7. Repos the site links to get one overview picture, straight after the fact card.**
+**R7. Repos the site links to get one overview picture, in the header under the link row.**
 It is a drawn SVG in the shared look, in a light and a dark version, swapped with `<picture>`. The files live in the repo at `docs/readme/overview-light.svg` and `docs/readme/overview-dark.svg`. It is drawn tall, so it reads at phone width. It shows only what is true of the code today.
 Why: one strong picture near the top is what the good READMEs share, and a wide picture cannot be read on a phone. Source: [GitHub quickstart](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github) for `<picture>`. The look is a Choice.
 
@@ -69,13 +79,13 @@ Why: a screen reader, a crawler and an agent get the alt text and nothing else. 
 **R9. Diagrams in the body are Mermaid, with no emoji inside.**
 Why: Mermaid is text, so a model can read it and a diff shows what changed. Source: [GitHub diagrams](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams).
 
-**R10. Nothing moves above the fact card. Videos live in `media-hub` and are linked through a still image.**
+**R10. Nothing moves above the Status and Stack lines. A picture that moves goes straight after them. Videos live in `media-hub` and are linked through a still image.**
 Why: GitHub does not play video hosted elsewhere, and moving content that starts by itself needs a way to pause it. Source: [GitHub anonymized URLs](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-anonymized-urls), [WCAG 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html).
 
 ## Sections
 
 **R11. The sections have these names and this order: What it shows, Run it, the project's own sections, Limits, Work on it, Related, Licence.**
-A section with nothing to say is left out. `Licence` stays out when there is no licence file.
+A section with nothing to say is left out. `Licence` stays out when there is no licence file, and `Limits` says so.
 Why: before this standard, "how to run it" had eleven names. A fixed order is what [standard-readme](https://github.com/RichardLitt/standard-readme/blob/main/spec.md) asks for. The names are a Choice.
 
 **R12. `What it shows` is three to five bullets. Each one is a claim with a link to the file that proves it.**

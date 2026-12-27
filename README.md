@@ -167,7 +167,7 @@ The rules are one person's choices. Each one says why it is there, so change the
 | Scheduled monthly audit | Not built. Run by hand for now. |
 | Plugin with shared skills and hooks | Not built. |
 | Licence | Apache 2.0. |
-| Repos that meet the standard | See the [tracking issue](https://github.com/mm-camelcase/agent-standards/issues/2). |
+| Repos that meet the standard | Run the audit to see. No count is kept on this page, because a count goes out of date. |
 
 ## Limits
 

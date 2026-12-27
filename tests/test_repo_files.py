@@ -1,6 +1,8 @@
 """This repo must meet its own standard, and the templates must match the shared block."""
 
+import json
 import re
+import tempfile
 import unittest
 from pathlib import Path
 from xml.etree import ElementTree
@@ -55,6 +57,43 @@ class Templates(unittest.TestCase):
             self.assertIn(repo["stack"], ("java", "go", "js", "python", "other"))
 
 
+class PrivateRepos(unittest.TestCase):
+    """Private repos are audited from a file git ignores, so their names stay out of this repo."""
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.listed = self.folder / "repos.json"
+        self.listed.write_text(json.dumps({"owner": "someone", "repos": [{"name": "open-one", "tier": "A", "stack": "go"}]}))
+
+    def write_private(self, name):
+        (self.folder / "repos.local.json").write_text(json.dumps({"repos": [{"name": name, "tier": "B", "stack": "js"}]}))
+
+    def names(self, **options):
+        return [r["name"] for r in load_repos(self.listed, **options)["repos"]]
+
+    def test_the_private_file_is_optional(self):
+        self.assertEqual(self.names(), ["open-one"])
+
+    def test_private_repos_are_added_after_the_listed_ones(self):
+        self.write_private("closed-one")
+        self.assertEqual(self.names(), ["open-one", "closed-one"])
+
+    def test_public_only_leaves_them_out(self):
+        self.write_private("closed-one")
+        self.assertEqual(self.names(include_private=False), ["open-one"])
+
+    def test_a_repo_in_both_files_is_an_error(self):
+        self.write_private("open-one")
+        with self.assertRaises(ValueError):
+            self.names()
+
+    def test_git_ignores_the_private_file(self):
+        ignored = (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()
+        self.assertIn("repos.local.json", ignored, "repos.local.json names private repos. Keep it out of git.")
+
+
 
 class Readme(unittest.TestCase):
     """The README repeats facts from the code. These tests keep it true."""
@@ -97,6 +136,14 @@ class Readme(unittest.TestCase):
             if target.startswith(("http://", "https://", "#")):
                 continue
             self.assertTrue((ROOT / target).exists(), "README points at a missing file: " + target)
+
+    def test_its_licence_section_matches_the_licence_file(self):
+        licence = (ROOT / "LICENSE").read_text(encoding="utf-8")
+        self.assertIn("Apache License", licence)
+        self.assertIn("Version 2.0", licence)
+        section = self.text.split("## Licence", 1)[1]
+        self.assertIn("Apache 2.0", section)
+        self.assertIn("(LICENSE)", section)
 
     def test_images_are_well_formed(self):
         for path in sorted(ROOT.glob("docs/img/*.svg")):

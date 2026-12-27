@@ -13,6 +13,7 @@ from urllib.parse import quote
 from audit.checks import Standard, normalise, parse_block, placeholders_in
 
 SKIP_DIRS = {".git", "node_modules", "target", "build", "dist", "__pycache__", ".venv"}
+PRIVATE_LIST = "repos.local.json"
 
 
 class LocalRepo:
@@ -91,5 +92,20 @@ def load_standard(root) -> Standard:
     return Standard(block_version=block[0], block_body=normalise(block[1]), placeholders=placeholders_in(template))
 
 
-def load_repos(path) -> dict:
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def load_repos(path, include_private: bool = True) -> dict:
+    """Read the list of repos to audit.
+
+    Private repos are not named in the tracked list. They sit beside it in
+    `repos.local.json`, which git ignores, and are added here when that file exists.
+    """
+    path = Path(path)
+    config = json.loads(path.read_text(encoding="utf-8"))
+    private = path.with_name(PRIVATE_LIST)
+    if include_private and private.is_file():
+        extra = json.loads(private.read_text(encoding="utf-8")).get("repos", [])
+        known = {repo["name"] for repo in config["repos"]}
+        repeated = sorted(repo["name"] for repo in extra if repo["name"] in known)
+        if repeated:
+            raise ValueError("%s repeats a repo from %s: %s" % (PRIVATE_LIST, path.name, ", ".join(repeated)))
+        config["repos"] = config["repos"] + extra
+    return config

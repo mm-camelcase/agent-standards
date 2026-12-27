@@ -3,8 +3,6 @@
   "repos": [
     {"name": "agentgate", "tier": "A", "stack": "go"},
     {"name": "code-factory", "tier": "A", "stack": "other"},
-    {"name": "camelcase-agent", "tier": "A", "stack": "python"},
-    {"name": "site", "tier": "A", "stack": "js"},
     {"name": "codex-agent-keypad", "tier": "A", "stack": "js"},
     {"name": "task-api-demo", "tier": "A", "stack": "java"},
     {"name": "weather-bridge-mcp", "tier": "A", "stack": "java"},
@@ -16,7 +14,6 @@
     {"name": "detectodog", "tier": "B", "stack": "other"},
     {"name": "aws-infra-demo", "tier": "B", "stack": "other"},
     {"name": "featureflags-awsappconfig", "tier": "B", "stack": "java"},
-    {"name": "java-design-patterns", "tier": "B", "stack": "java"},
 
     {"name": "resume", "tier": "C", "stack": "other"},
     {"name": "k8s-devenv", "tier": "C", "stack": "other"},

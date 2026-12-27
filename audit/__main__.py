@@ -2,6 +2,7 @@
 
     python3 -m audit                      every repo in repos.json, read from GitHub
     python3 -m audit --only agentgate     one repo from repos.json
+    python3 -m audit --public-only        leave out the private repos in repos.local.json
     python3 -m audit --local . --tier B --stack python --strict
 """
 
@@ -23,6 +24,7 @@ def main(argv=None) -> int:
     parser.add_argument("--stack", default="other", help="stack for --local: java, go, js, python, other")
     parser.add_argument("--repos", default=str(ROOT / "repos.json"), help="list of repos to read from GitHub")
     parser.add_argument("--only", action="append", help="limit to this repo name; may repeat")
+    parser.add_argument("--public-only", action="store_true", help="leave out the private repos in repos.local.json")
     parser.add_argument("--format", choices=("md", "json", "checklist"), default="md")
     parser.add_argument("--strict", action="store_true", help="exit 1 if any check fails")
     args = parser.parse_args(argv)
@@ -33,7 +35,7 @@ def main(argv=None) -> int:
         repo = {"name": Path(args.local).resolve().name, "tier": args.tier, "stack": args.stack}
         rows.append((repo, run_all(LocalRepo(args.local), args.tier, args.stack, standard)))
     else:
-        config = load_repos(args.repos)
+        config = load_repos(args.repos, include_private=not args.public_only)
         for repo in config["repos"]:
             if args.only and repo["name"] not in args.only:
                 continue

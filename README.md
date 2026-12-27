@@ -45,6 +45,12 @@ Every repo in [repos.json](repos.json):
 python3 -m audit
 ```
 
+Private repos are not named in that file. List them in `repos.local.json` beside it, in the same shape. Git ignores that file, and the audit adds them when it is there. To leave them out of a run:
+
+```bash
+python3 -m audit --public-only
+```
+
 One repo from the list:
 
 ```bash
@@ -143,11 +149,9 @@ For tier C, F4 asks only for a `## Rules` heading.
 
 ## Use it for your own repos
 
-Nothing in the audit is tied to my account except [repos.json](repos.json). Put your own owner and repos in it.
+Nothing in the audit is tied to my account except [repos.json](repos.json). Put your own owner and repos in it, and your private repos in `repos.local.json`.
 
 The rules are one person's choices. Each one says why it is there, so change the ones you disagree with.
-
-There is no licence yet. Until one is added, this repo is for reading.
 
 ## Status
 
@@ -162,7 +166,7 @@ There is no licence yet. Until one is added, this repo is for reading.
 | Script to refresh the ten lines in every repo | Not built. Done by hand for now. |
 | Scheduled monthly audit | Not built. Run by hand for now. |
 | Plugin with shared skills and hooks | Not built. |
-| Licence | Not chosen. |
+| Licence | Apache 2.0. |
 | Repos that meet the standard | See the [tracking issue](https://github.com/mm-camelcase/agent-standards/issues/2). |
 
 ## Limits
@@ -192,3 +196,7 @@ Every rule links to its source in [STANDARD.md](STANDARD.md). [SOURCES.md](SOURC
 - [GitHub: lessons from 2,500 agent files](https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/)
 - [Gloaguen and others: Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988)
 - [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/top-10-for-agentic-applications-2026/)
+
+## Licence
+
+Apache 2.0. See [LICENSE](LICENSE).

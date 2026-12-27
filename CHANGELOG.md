@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27
+
+- Licence added: Apache 2.0, in `LICENSE`. The README has a Licence section, and a test keeps it in line with the file.
+- Private repos moved out of `repos.json`. The audit reads them from `repos.local.json`, which git ignores, when that file exists. `--public-only` leaves them out of a run.
+
 ## 2026-12-26
 
 - README standard version 2, in `README-STANDARD.md`: one shape for every README. A centred header with a tagline, a badge row and a link row, then Status and Stack as two lines of text. It is checked by review. Version 1, a table of facts under a plain title, was drafted the same day and was never merged.

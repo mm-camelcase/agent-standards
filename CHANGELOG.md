@@ -3,6 +3,7 @@
 ## 2026-12-27
 
 - Licence added: Apache 2.0, in `LICENSE`. The README has a Licence section, and a test keeps it in line with the file.
+- The README no longer links to a tracking issue. The issue named private repos and moved to a private repo.
 - Private repos moved out of `repos.json`. The audit reads them from `repos.local.json`, which git ignores, when that file exists. `--public-only` leaves them out of a run.
 
 ## 2026-12-26

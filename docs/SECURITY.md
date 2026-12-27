@@ -26,7 +26,7 @@ One page. It tells an agent and a reviewer what matters in this repo.
 
 ## Known gaps
 
-- No branch rule on this repo while it is private on a free plan.
+- No branch rule on `main` yet. A free plan allows one only on a public repo.
 - The audit checks that a layering test exists. It does not check that the test is a good one.
 - Private repos are named only in `repos.local.json`, which git ignores. Nothing stops a private name being added to `repos.json` by hand, so read that file in review.
 - The audit's table and checklist name every repo they cover. Run it with `--public-only` before pasting its output anywhere public.

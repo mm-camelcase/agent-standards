@@ -3,6 +3,7 @@
 ## 2026-12-27
 
 - Licence added: Apache 2.0, in `LICENSE`. The README has a Licence section, and a test keeps it in line with the file.
+- The repo is public. `main` now has a branch rule: pull request only, `make check` must pass, no bypass. Secret scanning and push protection are on. `docs/SECURITY.md` says so, and the known gap about the missing rule is gone.
 - The README no longer links to a tracking issue. The issue named private repos and moved to a private repo.
 - Private repos moved out of `repos.json`. The audit reads them from `repos.local.json`, which git ignores, when that file exists. `--public-only` leaves them out of a run.
 

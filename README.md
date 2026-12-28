@@ -23,15 +23,15 @@
   <img src="docs/img/overview.svg" width="800" alt="This repo holds the shared parts: the standard, ten shared lines, templates and the audit. Each repo holds only what is special to it. The ten lines are copied into each repo. The audit reads every repo, writes to none, and prints a table of gaps and a checklist.">
 </p>
 
-**Status:** the standard, the templates and the audit are built. Shared CI and a scheduled audit are not. See [Status](#status).
+**Status:** the standard, the templates, the audit and the settings tool are built. Shared CI and a scheduled audit are not. See [Status](#status).
 
-**Stack:** Python 3, standard library only. The audit also needs the `gh` command.
+**Stack:** Python 3, standard library only. The audit and the settings tool also need the `gh` command.
 
 ## What it shows
 
 - **Rules with reasons.** Every rule in [STANDARD.md](STANDARD.md) has an ID, a reason, a check and a public source. [SOURCES.md](SOURCES.md) is the list to read again each month.
 - **Ten shared lines, and nothing else copied.** [shared/rules-block.md](shared/rules-block.md) is the only text that goes into every repo. [templates/](templates/) holds the starting files.
-- **An audit that only reads.** 14 checks. The checks in [audit/checks.py](audit/checks.py) are pure functions, and [audit/views.py](audit/views.py) is the only file that touches disk or GitHub.
+- **An audit that only reads, and one file that writes.** 19 checks, all pure functions in [audit/checks.py](audit/checks.py). [settings/github.py](settings/github.py) is the only file that writes to GitHub, and it can only switch a protection on.
 - **A README kept true by tests.** [tests/test_repo_files.py](tests/test_repo_files.py) fails if the tables below drift from the code.
 - **One shape for every README.** [README-STANDARD.md](README-STANDARD.md) sets it. This page follows it.
 
@@ -65,9 +65,11 @@ python3 -m audit --local ../some-repo --tier A --stack java --strict
 
 It prints a table, then the gaps for each repo. This is the real output for this repo:
 
-| Repo | Tier | F1 | F2 | F3 | F4 | F5 | F6 | F7 | E1 | E2 | E3 | S1 | S2 | S3 | S4 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `agent-standards` | B | ok | ok | ok | ok | ok | ok | ok | ok | - | - | - | ok | ok | - |
+| Repo | Tier | F1 | F2 | F3 | F4 | F5 | F6 | F7 | E1 | E2 | E3 | S1 | S2 | S3 | S4 | G1 | G2 | G3 | G4 | G5 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `agent-standards` | B | ok | ok | ok | ok | ok | ok | ok | ok | - | - | - | ok | ok | - | - | - | - | - | - |
+
+The G columns are blank here because a checkout on disk has no GitHub settings to read.
 
 Gaps look like this. The repo name is an example:
 
@@ -109,7 +111,7 @@ The source is [shared/rules-block.md](shared/rules-block.md). Rules that belong 
 
 ## What the audit checks
 
-14 checks. F is for files, E for enforcement, S for security. Each one maps to a rule in [STANDARD.md](STANDARD.md), which gives the reason and a public source.
+19 checks. F is for files, E for enforcement, S for security, G for GitHub settings. Each one maps to a rule in [STANDARD.md](STANDARD.md), which gives the reason and a public source.
 
 | ID | Check | A | B | C |
 | --- | --- | :---: | :---: | :---: |
@@ -127,6 +129,11 @@ The source is [shared/rules-block.md](shared/rules-block.md). Rules that belong 
 | S2 | Actions pinned | ● | ● | ● |
 | S3 | Workflow permissions | ● | ● | ● |
 | S4 | Pull request template | ● |  |  |
+| G1 | Merged branches deleted | ● | ● | ● |
+| G2 | Dependency alerts | ● | ● | ● |
+| G3 | Secret scanning | ● | ● | ● |
+| G4 | Vulnerability reporting | ● | ● | ● |
+| G5 | Rule on the main branch | ● | ● | ● |
 
 Not every repo needs every check, so each repo has a tier:
 
@@ -138,6 +145,26 @@ Not every repo needs every check, so each repo has a tier:
 
 For tier C, F4 asks only for a `## Rules` heading.
 
+G3, G4 and G5 apply to public repos only. A repo can skip a check in [repos.json](repos.json), and must say why.
+
+## Switch the settings on
+
+The G checks are switches on the repo at GitHub. This shows which are off, and changes nothing:
+
+```bash
+python3 -m settings
+```
+
+This switches G1 to G4 on:
+
+```bash
+python3 -m settings --apply
+```
+
+`--only` limits it to one repo and `--check` to one setting. It can only switch a protection on. It has no call that switches one off or deletes anything.
+
+G5, the rule on the main branch, is not set by the tool. In the repo's settings, import [settings/rule-main.json](settings/rule-main.json) as a ruleset. The rule asks for a pull request, refuses force pushes and deletion, and has nobody on its bypass list.
+
 ## Bring a repo up to the standard
 
 1. Copy [templates/AGENTS.md](templates/AGENTS.md) to the repo root and replace every line in angle brackets. Keep the shared block as it is.
@@ -145,7 +172,8 @@ For tier C, F4 asks only for a `## Rules` heading.
 3. For a tier A repo, also copy [templates/SECURITY.md](templates/SECURITY.md) to `docs/SECURITY.md` and [templates/pull_request_template.md](templates/pull_request_template.md) to `.github/`.
 4. Add `make check`, have CI run it, and add the layering test for the stack.
 5. Run the audit on the checkout until it is clean.
-6. Give the README the shape in [README-STANDARD.md](README-STANDARD.md).
+6. Add the repo to [repos.json](repos.json), run `python3 -m settings --only` with its name and `--apply`, then import the rule for the main branch.
+7. Give the README the shape in [README-STANDARD.md](README-STANDARD.md).
 
 ## Use it for your own repos
 
@@ -157,10 +185,11 @@ The rules are one person's choices. Each one says why it is there, so change the
 
 | Part | State |
 | --- | --- |
-| The standard, version 1 | Built |
+| The standard, version 2 | Built |
 | The README standard, version 1 | Built. Checked by review. The audit does not read READMEs yet. |
 | Templates | Built |
-| Audit tool, with tests | Built. 14 checks. Reads GitHub or a local checkout. |
+| Audit tool, with tests | Built. 19 checks. Reads GitHub or a local checkout. |
+| Settings tool, with tests | Built. Switches on four settings. The rule on the main branch is imported by hand. |
 | CI on this repo | Built. Runs `make check`. |
 | Shared CI workflow that other repos call | Not built. It needs this repo to be public before public repos can call it. |
 | Script to refresh the ten lines in every repo | Not built. Done by hand for now. |
@@ -175,6 +204,8 @@ The rules are one person's choices. Each one says why it is there, so change the
 - The rules are one person's choices.
 - The shared CI workflow, the script that refreshes the ten lines, the scheduled audit and the plugin are not built. See [Status](#status).
 - The README standard is checked by review. The audit does not read READMEs yet.
+- The settings tool does not set the rule on the main branch. The audit checks that it is there.
+- A rule on a branch cannot tell the owner from an agent that uses the owner's sign-in.
 
 ## Work on it
 

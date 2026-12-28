@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree
 
-from audit.checks import CHECKS, FAIL, f3, f4, f5, f6, parse_block, run_all
+from audit.checks import CHECKS, FAIL, RULE_TYPES, f3, f4, f5, f6, parse_block, run_all
 from audit.report import to_markdown
 from audit.views import LocalRepo, load_repos, load_standard
 
@@ -55,6 +55,21 @@ class Templates(unittest.TestCase):
         for repo in config["repos"]:
             self.assertIn(repo["tier"], "ABC")
             self.assertIn(repo["stack"], ("java", "go", "js", "python", "other"))
+
+    def test_every_skipped_check_is_real_and_says_why(self):
+        known = {check.id for check in CHECKS}
+        for repo in load_repos(ROOT / "repos.json", include_private=False)["repos"]:
+            for check_id in repo.get("skip", ()):
+                self.assertIn(check_id, known, "%s skips a check that does not exist" % repo["name"])
+            if repo.get("skip"):
+                self.assertTrue(repo.get("why", "").strip(), "%s skips a check without a reason" % repo["name"])
+
+    def test_the_rule_file_is_the_rule_the_audit_asks_for(self):
+        rule = json.loads((ROOT / "settings" / "rule-main.json").read_text(encoding="utf-8"))
+        self.assertEqual(rule["enforcement"], "active")
+        self.assertEqual(rule["bypass_actors"], [], "Nobody is on the bypass list.")
+        self.assertIn("~DEFAULT_BRANCH", rule["conditions"]["ref_name"]["include"])
+        self.assertLessEqual(set(RULE_TYPES), {r["type"] for r in rule["rules"]})
 
 
 class PrivateRepos(unittest.TestCase):

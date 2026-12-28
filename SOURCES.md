@@ -17,6 +17,9 @@ Last full read: 25 December 2026.
 | [Gloaguen and others: Evaluating AGENTS.md](https://arxiv.org/abs/2602.11988) | Measured effect of rules files on real tasks. |
 | [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/top-10-for-agentic-applications-2026/) | The threat list. |
 | [Microsoft: securing CI/CD in an agentic world](https://www.microsoft.com/en-us/security/blog/2026/06/05/securing-ci-cd-in-agentic-world-claude-code-github-action-case) | Agents inside workflows. |
+| [GitHub docs: best practices for repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories) | Which repo settings to switch on. |
+| [GitHub docs: about rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) | Rules on a branch, and which plans enforce them. |
+| [OpenSSF Scorecard checks](https://github.com/ossf/scorecard/blob/main/docs/checks.md) | What an outside scorer looks for in a repo. |
 | [Boris Cherny's threads](https://threadreaderapp.com/thread/2135821781680509089.html) | How the tool's author uses it. Read through a mirror. |
 
 ## Monthly review

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28
+
+- Standard version 2: five rules for GitHub settings, G1 to G5. Merged branches are deleted, dependency alerts are on, secret scanning and push protection are on, private vulnerability reporting is on, and the main branch has a rule with nobody on its bypass list.
+- The audit has 19 checks. The five new ones read a repo's settings from GitHub with GET requests. On a checkout on disk they do not apply.
+- New settings tool, `python3 -m settings`. It lists the settings that are off and, with `--apply`, switches G1 to G4 on. `settings/github.py` is the only file that writes to GitHub, and a test fails if it could switch anything off.
+- `repos.json` can skip a check for a repo, with the reason beside it. Three repos do.
+- The rule for the main branch is in `settings/rule-main.json`, to import by hand. The tool does not set it yet.
+
 ## 2026-12-27
 
 - Licence added: Apache 2.0, in `LICENSE`. The README has a Licence section, and a test keeps it in line with the file.

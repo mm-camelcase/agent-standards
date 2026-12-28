@@ -1,6 +1,6 @@
 # The standard
 
-Version 1, 25 December 2026.
+Version 2, 28 December 2026.
 
 Each rule has an ID, a reason, how it is checked, and a public source. The audit reports against the IDs. A rule with no source does not belong here.
 
@@ -11,8 +11,8 @@ Not every repo needs every rule. `repos.json` gives each repo a tier.
 | Tier | What it is | Rules that apply |
 | --- | --- | --- |
 | A | Active code that agents change | All |
-| B | Small demo with code | F1 to F7, E1, S2, S3 |
-| C | Documents or config only | F1 to F3, F5 to F7, S2, S3, and a `## Rules` heading |
+| B | Small demo with code | F1 to F7, E1, S2, S3, G1 to G5 |
+| C | Documents or config only | F1 to F3, F5 to F7, S2, S3, G1 to G5, and a `## Rules` heading |
 
 ## Files
 
@@ -75,6 +75,26 @@ Why: text in an issue or pull request can steer an agent. Source: [Microsoft, sa
 
 **New dependencies are "ask first".**
 Why: models sometimes invent package names, and those names can be registered by an attacker. Source: [Socket, 2026](https://socket.dev/blog/slopsquatting-targets-across-frontier-llms). Check: in the shared block.
+
+## GitHub settings
+
+Added 28 December 2026. These are switches on the repo at GitHub, not files in it. `python3 -m settings` lists the ones that are off, and `--apply` switches G1 to G4 on. A repo can skip a check in `repos.json`, with the reason beside it.
+
+**G1. A branch is deleted when its pull request merges.**
+Why: merged branches pile up, and an old branch can still carry an old workflow. Fifty-seven had to be cleared by hand in December 2026. Source: [GitHub, automatic deletion of branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches). Check: audit G1.
+
+**G2. Dependency alerts are on.**
+Why: GitHub tells the owner when a library the repo uses has a known flaw. Source: [GitHub, best practices for repositories](https://docs.github.com/en/repositories/creating-and-managing-repositories/best-practices-for-repositories). Check: audit G2.
+
+**G3. Secret scanning and push protection are on.**
+Why: a key pushed to a public repo is public at once. Push protection refuses the push. Source: same GitHub page. Check: audit G3. Public repos only.
+
+**G4. Private vulnerability reporting is on.**
+Why: it gives a finder a private way to report a flaw, so the first report is not a public issue. Source: same GitHub page. Check: audit G4. Public repos only.
+
+**G5. The main branch has a rule: pull request only, no force push, no deletion, and nobody on the bypass list.**
+The rule is `settings/rule-main.json`. Where a build runs on pull requests, add it to the rule as a required check.
+Why: the shared block tells an agent never to push to `main`, and this makes GitHub refuse the push. The rule cannot tell the owner from an agent that uses the owner's sign-in, so it does not decide who merges. Sources: [GitHub, about rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets), [OpenSSF Scorecard, branch protection](https://github.com/ossf/scorecard/blob/main/docs/checks.md#branch-protection). Check: audit G5. Public repos only, because GitHub Free does not enforce rules on private repos.
 
 ## Upkeep
 

@@ -31,6 +31,7 @@ WORKFLOW = re.compile(r"^\.github/workflows/[^/]+\.ya?ml$")
 USES = re.compile(r"^\s*(?:-\s*)?uses:\s*[\"']?([^\s\"'#]+)", re.M)
 PINNED = re.compile(r"@[0-9a-f]{40}$")
 PLACEHOLDER = re.compile(r"<(?!!--)[^<>\n]+>")
+RULE_TYPES = ("deletion", "non_fast_forward", "pull_request")
 PR_TEMPLATES = (
     ".github/pull_request_template.md",
     "pull_request_template.md",
@@ -42,6 +43,8 @@ class RepoView(Protocol):
     def paths(self) -> frozenset: ...
 
     def read(self, path: str) -> Optional[str]: ...
+
+    def settings(self) -> Optional[dict]: ...
 
 
 @dataclass(frozen=True)
@@ -277,6 +280,58 @@ def s4(repo, tier, stack, std):
     return Result("S4", PASS if ok else FAIL, "" if ok else "no pull request template")
 
 
+# --- GitHub settings -----------------------------------------------------
+
+
+def g1(repo, tier, stack, std):
+    return _switch("G1", repo.settings(), "delete_branch_on_merge", "merged branches are kept")
+
+
+def g2(repo, tier, stack, std):
+    return _switch("G2", repo.settings(), "dependency_alerts", "dependency alerts are off")
+
+
+def g3(repo, tier, stack, std):
+    found = _public(repo)
+    if found is None:
+        return Result("G3", NA)
+    names = (("secret scanning", "secret_scanning"), ("push protection", "push_protection"))
+    off = [name for name, key in names if not found.get(key)]
+    return Result("G3", FAIL, " and ".join(off) + " off") if off else Result("G3", PASS)
+
+
+def g4(repo, tier, stack, std):
+    return _switch("G4", _public(repo), "vulnerability_reporting", "private vulnerability reporting is off")
+
+
+def g5(repo, tier, stack, std):
+    found = _public(repo)
+    if found is None:
+        return Result("G5", NA)
+    rules = [r for r in found.get("rules", ()) if r.get("active") and r.get("default_branch")]
+    if not rules:
+        return Result("G5", FAIL, "no active rule on the default branch")
+    if all(r.get("bypass") for r in rules):
+        return Result("G5", FAIL, "the rule on the default branch can be bypassed")
+    held = {kind for r in rules if not r.get("bypass") for kind in r.get("types", ())}
+    missing = [kind for kind in RULE_TYPES if kind not in held]
+    if missing:
+        return Result("G5", FAIL, "the rule on the default branch lacks: " + ", ".join(missing))
+    return Result("G5", PASS)
+
+
+def _switch(check, found, key, detail):
+    if found is None:
+        return Result(check, NA)
+    return Result(check, PASS) if found.get(key) else Result(check, FAIL, detail)
+
+
+def _public(repo):
+    """Settings of a public repo, else None. GitHub Free offers these three only on public repos."""
+    found = repo.settings()
+    return found if found and found.get("public") else None
+
+
 def _agents(repo):
     return repo.read("AGENTS.md") if "AGENTS.md" in repo.paths() else None
 
@@ -296,14 +351,19 @@ CHECKS = (
     Check("S2", "Actions pinned", "ABC", s2),
     Check("S3", "Workflow permissions", "ABC", s3),
     Check("S4", "Pull request template", "A", s4),
+    Check("G1", "Merged branches deleted", "ABC", g1),
+    Check("G2", "Dependency alerts", "ABC", g2),
+    Check("G3", "Secret scanning", "ABC", g3),
+    Check("G4", "Vulnerability reporting", "ABC", g4),
+    Check("G5", "Rule on the main branch", "ABC", g5),
 )
 
 
-def run_all(repo: RepoView, tier: str, stack: str, std: Standard) -> list:
-    """Run every check. Checks outside the repo's tier come back as n/a."""
+def run_all(repo: RepoView, tier: str, stack: str, std: Standard, skip=()) -> list:
+    """Run every check. Checks outside the repo's tier, or in its skip list, come back as n/a."""
     results = []
     for check in CHECKS:
-        if tier not in check.tiers:
+        if tier not in check.tiers or check.id in skip:
             results.append(Result(check.id, NA))
         else:
             results.append(check.run(repo, tier, stack, std))

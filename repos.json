@@ -2,10 +2,12 @@
   "owner": "mm-camelcase",
   "repos": [
     {"name": "agentgate", "tier": "A", "stack": "go"},
-    {"name": "code-factory", "tier": "A", "stack": "other"},
+    {"name": "code-factory", "tier": "A", "stack": "other",
+     "skip": ["G1"], "why": "its pipeline may rely on a branch after the merge; not confirmed yet"},
     {"name": "codex-agent-keypad", "tier": "A", "stack": "js"},
     {"name": "task-api-demo", "tier": "A", "stack": "java"},
-    {"name": "weather-bridge-mcp", "tier": "A", "stack": "java"},
+    {"name": "weather-bridge-mcp", "tier": "A", "stack": "java",
+     "skip": ["G1"], "why": "the code factory opens its branches here; same reason as code-factory"},
 
     {"name": "agent-standards", "tier": "B", "stack": "python"},
     {"name": "user-service", "tier": "B", "stack": "java"},
@@ -23,6 +25,7 @@
     {"name": "lambdas-tutorial", "tier": "C", "stack": "other"},
     {"name": "media-hub", "tier": "C", "stack": "other"},
     {"name": "mm-camelcase", "tier": "C", "stack": "other"},
-    {"name": "mm-camelcase.github.io", "tier": "C", "stack": "other"}
+    {"name": "mm-camelcase.github.io", "tier": "C", "stack": "other",
+     "skip": ["G5"], "why": "the built site: two deploys push straight to it, so it cannot ask for a pull request"}
   ]
 }

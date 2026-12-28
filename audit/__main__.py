@@ -40,7 +40,7 @@ def main(argv=None) -> int:
             if args.only and repo["name"] not in args.only:
                 continue
             view = RemoteRepo(config["owner"], repo["name"])
-            rows.append((repo, run_all(view, repo["tier"], repo["stack"], standard)))
+            rows.append((repo, run_all(view, repo["tier"], repo["stack"], standard, repo.get("skip", ()))))
 
     render = {"md": report.to_markdown, "json": report.to_json, "checklist": report.to_checklist}[args.format]
     sys.stdout.write(render(rows))

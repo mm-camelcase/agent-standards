@@ -48,6 +48,10 @@ class LocalRepo:
             return None
         return target.read_text(encoding="utf-8", errors="replace")
 
+    def settings(self) -> Optional[dict]:
+        """A checkout has no GitHub settings, so the settings checks do not apply."""
+        return None
+
 
 class RemoteRepo:
     """A repo on GitHub, read through the `gh` command with GET requests only."""
@@ -57,10 +61,17 @@ class RemoteRepo:
         self._run = runner or _gh
         self._paths = None
         self._branch = None
+        self._info = None
+        self._settings = None
+
+    def info(self) -> dict:
+        if self._info is None:
+            self._info = json.loads(self._run("repos/%s" % self.slug))
+        return self._info
 
     def paths(self) -> frozenset:
         if self._paths is None:
-            self._branch = json.loads(self._run("repos/%s" % self.slug))["default_branch"]
+            self._branch = self.info()["default_branch"]
             tree = json.loads(self._run("repos/%s/git/trees/%s?recursive=1" % (self.slug, quote(self._branch, safe=""))))
             self._paths = frozenset(i["path"] for i in tree.get("tree", []) if i.get("type") == "blob")
         return self._paths
@@ -70,6 +81,49 @@ class RemoteRepo:
             return None
         url = "repos/%s/contents/%s?ref=%s" % (self.slug, quote(path), quote(self._branch, safe=""))
         return self._run(url, raw=True)
+
+    def settings(self) -> Optional[dict]:
+        """The GitHub settings the G checks read. A switch that cannot be read counts as off."""
+        if self._settings is None:
+            info = self.info()
+            scans = info.get("security_and_analysis") or {}
+            reporting = self._try("repos/%s/private-vulnerability-reporting" % self.slug)
+            self._settings = {
+                "public": info.get("visibility") == "public",
+                "delete_branch_on_merge": bool(info.get("delete_branch_on_merge")),
+                "dependency_alerts": self._try("repos/%s/vulnerability-alerts" % self.slug) is not None,
+                "secret_scanning": _enabled(scans, "secret_scanning"),
+                "push_protection": _enabled(scans, "secret_scanning_push_protection"),
+                "vulnerability_reporting": bool(reporting and json.loads(reporting).get("enabled")),
+                "rules": self._rules(info["default_branch"]),
+            }
+        return self._settings
+
+    def _rules(self, branch: str) -> list:
+        listed = self._try("repos/%s/rulesets" % self.slug)
+        rules = []
+        for item in json.loads(listed) if listed else []:
+            detail = json.loads(self._run("repos/%s/rulesets/%d" % (self.slug, item["id"])))
+            include = ((detail.get("conditions") or {}).get("ref_name") or {}).get("include") or []
+            on_default = bool({"~DEFAULT_BRANCH", "~ALL", "refs/heads/" + branch} & set(include))
+            rules.append({
+                "active": detail.get("enforcement") == "active",
+                "default_branch": detail.get("target") == "branch" and on_default,
+                "bypass": len(detail.get("bypass_actors") or []),
+                "types": sorted(rule.get("type", "") for rule in detail.get("rules") or []),
+            })
+        return rules
+
+    def _try(self, endpoint: str) -> Optional[str]:
+        """Read an endpoint that answers with an error when the feature is off."""
+        try:
+            return self._run(endpoint)
+        except RuntimeError:
+            return None
+
+
+def _enabled(scans: dict, key: str) -> bool:
+    return (scans.get(key) or {}).get("status") == "enabled"
 
 
 def _gh(endpoint: str, raw: bool = False) -> str:

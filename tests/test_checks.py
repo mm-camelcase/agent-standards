@@ -31,8 +31,9 @@ GOOD = """# demo: agent guide
 
 
 class FakeRepo:
-    def __init__(self, files):
+    def __init__(self, files, settings=None):
         self.files = files
+        self.found = settings
 
     def paths(self):
         return frozenset(self.files)
@@ -40,9 +41,28 @@ class FakeRepo:
     def read(self, path):
         return self.files.get(path)
 
+    def settings(self):
+        return self.found
+
 
 def status(fn, files, tier="A", stack="other"):
     return fn(FakeRepo(files), tier, stack, STD).status
+
+
+RULE = {"active": True, "default_branch": True, "bypass": 0, "types": ["deletion", "non_fast_forward", "pull_request"]}
+ALL_ON = {
+    "public": True,
+    "delete_branch_on_merge": True,
+    "dependency_alerts": True,
+    "secret_scanning": True,
+    "push_protection": True,
+    "vulnerability_reporting": True,
+    "rules": [RULE],
+}
+
+
+def setting(fn, **changes):
+    return fn(FakeRepo({}, dict(ALL_ON, **changes)), "A", "other", STD).status
 
 
 class FileChecks(unittest.TestCase):
@@ -158,7 +178,60 @@ class SecurityChecks(unittest.TestCase):
         self.assertEqual(status(checks.s4, {}), FAIL)
 
 
+class SettingsChecks(unittest.TestCase):
+    def test_a_checkout_has_no_settings_so_nothing_applies(self):
+        for fn in (checks.g1, checks.g2, checks.g3, checks.g4, checks.g5):
+            self.assertEqual(status(fn, {}), NA, fn.__name__)
+
+    def test_every_switch_on_passes(self):
+        for fn in (checks.g1, checks.g2, checks.g3, checks.g4, checks.g5):
+            self.assertEqual(setting(fn), PASS, fn.__name__)
+
+    def test_g1_merged_branches_are_deleted(self):
+        self.assertEqual(setting(checks.g1, delete_branch_on_merge=False), FAIL)
+
+    def test_g2_dependency_alerts(self):
+        self.assertEqual(setting(checks.g2, dependency_alerts=False), FAIL)
+        self.assertEqual(setting(checks.g2, dependency_alerts=False, public=False), FAIL)
+
+    def test_g3_needs_both_scanning_and_push_protection(self):
+        self.assertEqual(setting(checks.g3, secret_scanning=False), FAIL)
+        self.assertEqual(setting(checks.g3, push_protection=False), FAIL)
+
+    def test_g4_vulnerability_reporting(self):
+        self.assertEqual(setting(checks.g4, vulnerability_reporting=False), FAIL)
+
+    def test_g3_to_g5_do_not_apply_to_a_private_repo(self):
+        for fn in (checks.g3, checks.g4, checks.g5):
+            self.assertEqual(setting(fn, public=False, secret_scanning=False, vulnerability_reporting=False, rules=[]), NA, fn.__name__)
+
+    def test_g5_needs_an_active_rule_on_the_default_branch(self):
+        self.assertEqual(setting(checks.g5, rules=[]), FAIL)
+        self.assertEqual(setting(checks.g5, rules=[dict(RULE, active=False)]), FAIL)
+        self.assertEqual(setting(checks.g5, rules=[dict(RULE, default_branch=False)]), FAIL)
+
+    def test_g5_fails_a_rule_that_can_be_bypassed(self):
+        self.assertEqual(setting(checks.g5, rules=[dict(RULE, bypass=1)]), FAIL)
+
+    def test_g5_needs_all_three_parts(self):
+        for kind in ("deletion", "non_fast_forward", "pull_request"):
+            partial = dict(RULE, types=[t for t in RULE["types"] if t != kind])
+            self.assertEqual(setting(checks.g5, rules=[partial]), FAIL, kind)
+
+    def test_g5_accepts_the_parts_spread_over_two_rules(self):
+        first = dict(RULE, types=["pull_request"])
+        second = dict(RULE, types=["deletion", "non_fast_forward"])
+        self.assertEqual(setting(checks.g5, rules=[first, second]), PASS)
+
+
 class Tiers(unittest.TestCase):
+    def test_a_skipped_check_is_not_applied(self):
+        repo = FakeRepo({}, dict(ALL_ON, delete_branch_on_merge=False))
+        results = {r.check: r.status for r in checks.run_all(repo, "A", "other", STD, skip=("G1",))}
+        self.assertEqual(results["G1"], NA)
+        results = {r.check: r.status for r in checks.run_all(repo, "A", "other", STD)}
+        self.assertEqual(results["G1"], FAIL)
+
     def test_checks_outside_the_tier_are_not_applied(self):
         results = {r.check: r.status for r in checks.run_all(FakeRepo({}), "C", "other", STD)}
         for check_id in ("E1", "E2", "E3", "S1", "S4"):

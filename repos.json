@@ -27,6 +27,6 @@
     {"name": "media-hub", "tier": "C", "stack": "other"},
     {"name": "mm-camelcase", "tier": "C", "stack": "other"},
     {"name": "mm-camelcase.github.io", "tier": "C", "stack": "other",
-     "skip": ["G5"], "why": "the built site: two deploys push straight to it, so it cannot ask for a pull request"}
+     "skip": ["F1", "F2", "G5"], "why": "the built site: build output with no source to work on, and the site deploy clears its root, so rules files there would be deleted and would be served publicly; two deploys push straight to it, so it cannot ask for a pull request"}
   ]
 }

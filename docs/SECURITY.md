@@ -19,6 +19,7 @@ One page. It tells an agent and a reviewer what matters in this repo.
 
 - The audit writes to, or deletes from, any repo. It only reads.
 - The settings tool switches a protection off, deletes anything, or changes a repo's files. It only switches settings on, and only with `--apply`.
+- The refresh command writes to anything but `AGENTS.md` in the checkout it is given, runs a program or uses the network. Tests check this.
 - A token or key is printed, logged or committed.
 - A change to `shared/`, `templates/`, `STANDARD.md` or `.github/` merges without the owner reading it.
 

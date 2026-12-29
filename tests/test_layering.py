@@ -2,8 +2,8 @@
 
 __main__ -> report -> checks. views is the only audit file that touches disk,
 network or other programs. checks imports nothing else from this repo.
-The audit never imports the settings tool, and settings/github.py is the
-only file that writes to GitHub.
+The audit never imports the settings or refresh tools, and settings/github.py
+is the only file that writes to GitHub. refresh only touches local files.
 """
 
 import ast
@@ -53,6 +53,17 @@ class Layering(unittest.TestCase):
         for path in sorted(ROOT.glob("audit/*.py")):
             self.assertEqual({n for n in imports(path) if n.startswith("settings")}, set(), "%s must not import settings. The audit only reads." % path.name)
 
+    def test_the_audit_never_imports_the_refresh_command(self):
+        for path in sorted(ROOT.glob("audit/*.py")):
+            self.assertEqual({n for n in imports(path) if n.startswith("refresh")}, set(), "%s must not import refresh. The audit only reads." % path.name)
+
+    def test_refresh_only_works_on_local_files(self):
+        self.assertEqual(top_level(imports(ROOT / "refresh" / "block.py")) & IO_MODULES, set(), "block.py only builds text. Read and write from __main__.py.")
+        for path in sorted(ROOT.glob("refresh/*.py")):
+            found = top_level(imports(path))
+            self.assertEqual(found & {"subprocess", "os", "urllib", "http", "socket", "settings"}, set(), "%s must not run programs, use the network or import settings." % path.name)
+            self.assertNotIn("RemoteRepo", path.read_text(encoding="utf-8"), "%s must not read GitHub." % path.name)
+
     def test_the_settings_plan_is_pure(self):
         found = imports(ROOT / "settings" / "plan.py")
         self.assertEqual(top_level(found) & IO_MODULES, set(), "plan.py only decides. Read and write from __main__.py and github.py.")
@@ -71,7 +82,7 @@ class Layering(unittest.TestCase):
             self.assertNotIn(word, text, "settings/github.py only switches protections on. It must not contain %r." % word)
 
     def test_no_source_file_over_the_limit(self):
-        for path in sorted(ROOT.glob("audit/*.py")) + sorted(ROOT.glob("settings/*.py")) + sorted(ROOT.glob("tests/*.py")):
+        for path in sorted(ROOT.glob("audit/*.py")) + sorted(ROOT.glob("settings/*.py")) + sorted(ROOT.glob("refresh/*.py")) + sorted(ROOT.glob("tests/*.py")):
             count = len(path.read_text(encoding="utf-8").splitlines())
             self.assertLessEqual(count, MAX_LINES, "%s is %d lines. Split it." % (path.name, count))
 

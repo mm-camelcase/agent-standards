@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29
+
+- New command, `python3 -m refresh <path>`. It rewrites the shared rules block in a local checkout's `AGENTS.md` and nothing else. `--check` and `--dry-run` change nothing. It shares its definition of the block with check F5.
+- F5 reports a start marker with no end marker before the next start as a missing block. It called that an edited block before. It fails either way.
+
 ## 2026-12-28
 
 - Standard version 2: five rules for GitHub settings, G1 to G5. Merged branches are deleted, dependency alerts are on, secret scanning and push protection are on, private vulnerability reporting is on, and the main branch has a rule with nobody on its bypass list.

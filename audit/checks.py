@@ -52,6 +52,7 @@ class Standard:
     block_version: int
     block_body: str
     placeholders: frozenset
+    shared_ci: str = ""
 
 
 @dataclass(frozen=True)
@@ -210,8 +211,10 @@ def e1(repo, tier, stack, std):
 
 
 def e2(repo, tier, stack, std):
-    files = workflows(repo)
-    if any("make check" in (repo.read(p) or "") for p in files):
+    texts = [repo.read(p) or "" for p in workflows(repo)]
+    calls = {ref for text in texts for ref in USES.findall(text) if PINNED.search(ref)}
+    shared = std.shared_ci and any(ref.rpartition("@")[0] == std.shared_ci for ref in calls)
+    if shared or any("make check" in text for text in texts):
         return Result("E2", PASS)
     return Result("E2", FAIL, "no workflow runs `make check`")
 

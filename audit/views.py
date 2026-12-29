@@ -137,13 +137,14 @@ def _gh(endpoint: str, raw: bool = False) -> str:
 
 
 def load_standard(root) -> Standard:
-    """Read the current shared block and the template placeholders from this repo."""
+    """Read the shared block, the template placeholders and the shared CI workflow's address from this repo."""
     root = Path(root)
     block = parse_block((root / "shared" / "rules-block.md").read_text(encoding="utf-8"))
     if block is None:
         raise ValueError("shared/rules-block.md has no rules block")
     template = (root / "templates" / "AGENTS.md").read_text(encoding="utf-8")
-    return Standard(block_version=block[0], block_body=normalise(block[1]), placeholders=placeholders_in(template))
+    shared_ci = json.loads((root / "repos.json").read_text(encoding="utf-8")).get("shared_ci", "")
+    return Standard(block_version=block[0], block_body=normalise(block[1]), placeholders=placeholders_in(template), shared_ci=shared_ci)
 
 
 def load_repos(path, include_private: bool = True) -> dict:

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29
+
+- New shared workflow, `.github/workflows/make-check.yml`. Another repo calls it at a pinned commit to run its own `make check`. `.github/workflows/shared-ci-test.yml` calls it from this repo, once for each set-up.
+- E2 accepts a call to that workflow, if it is pinned to a commit. Its address is `shared_ci` in `repos.json`.
+
 ## 2026-12-28
 
 - Standard version 2: five rules for GitHub settings, G1 to G5. Merged branches are deleted, dependency alerts are on, secret scanning and push protection are on, private vulnerability reporting is on, and the main branch has a rule with nobody on its bypass list.

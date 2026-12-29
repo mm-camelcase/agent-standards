@@ -1,0 +1,32 @@
+# Calls the shared workflow from this repo, once for each set-up, so a break shows here first.
+name: shared CI test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  call:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - setup: none
+            version: ""
+          - setup: node
+            version: "24"
+          - setup: python
+            version: "3.13"
+          - setup: java
+            version: "21"
+          - setup: go
+            version: "stable"
+    uses: ./.github/workflows/make-check.yml
+    with:
+      setup: ${{ matrix.setup }}
+      version: ${{ matrix.version }}
+      timeout-minutes: 10

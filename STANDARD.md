@@ -49,6 +49,7 @@ It runs format, lint, tests and the layering test.
 Why: an agent needs one command that returns pass or fail. Source: [Claude Code best practices](https://code.claude.com/docs/en/best-practices). Check: audit E1.
 
 **E2. CI runs `make check`.**
+A workflow runs it, or calls the shared workflow in this repo, `.github/workflows/make-check.yml`, pinned to a commit.
 Why: the agent, the owner and CI should mean the same thing by "it passes". Source: [OpenAI harness engineering](https://openai.com/index/harness-engineering/). Check: audit E2.
 
 **E3. The layering rule is a test, not a sentence.**

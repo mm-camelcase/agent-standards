@@ -1,4 +1,5 @@
 import unittest
+from dataclasses import replace
 
 from audit import checks
 from audit.checks import FAIL, NA, PASS, Standard
@@ -135,6 +136,23 @@ class EnforcementChecks(unittest.TestCase):
         wf = ".github/workflows/ci.yml"
         self.assertEqual(status(checks.e2, {wf: "steps:\n  - run: make check\n"}), PASS)
         self.assertEqual(status(checks.e2, {wf: "steps:\n  - run: mvn verify\n"}), FAIL)
+
+    def test_e2_accepts_a_pinned_call_to_the_shared_workflow(self):
+        ours = "someone/agent-standards/.github/workflows/make-check.yml"
+        std = replace(STD, shared_ci=ours)
+        sha = "a" * 40
+
+        def result(line, standard=std):
+            text = "jobs:\n  check:\n    %s\n" % line
+            return checks.e2(FakeRepo({".github/workflows/ci.yml": text}), "A", "other", standard).status
+
+        self.assertEqual(result("uses: %s@%s" % (ours, sha)), PASS)
+        self.assertEqual(result("uses: '%s@%s' # main" % (ours, sha)), PASS)
+        self.assertEqual(result("uses: %s@main" % ours), FAIL)
+        self.assertEqual(result("# uses: %s@%s" % (ours, sha)), FAIL)
+        self.assertEqual(result("uses: %s@%s" % (ours.replace("someone", "stranger"), sha)), FAIL)
+        self.assertEqual(result("uses: %s@%s" % (ours.replace("make-check", "other"), sha)), FAIL)
+        self.assertEqual(result("uses: %s@%s" % (ours, sha), STD), FAIL)
 
     def test_e3_layering_test_by_stack(self):
         self.assertEqual(status(checks.e3, {"src/test/java/x/ArchitectureTest.java": ""}, stack="java"), PASS)

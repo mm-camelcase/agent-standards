@@ -8,6 +8,7 @@ One standard for how coding agents work in my repos, plus a tool that checks eac
 - Run one test file: `python3 -m unittest tests.test_checks`
 - Audit every repo in `repos.json`: `python3 -m audit` (needs the `gh` command, signed in)
 - Audit one checkout: `python3 -m audit --local <path> --tier A --stack java`
+- See if a public repo has slipped: `python3 -m audit --public-only --files-only --baseline baseline.json`
 - List the GitHub settings that are off: `python3 -m settings` (reads only)
 
 ## Layering
@@ -36,6 +37,7 @@ One standard for how coding agents work in my repos, plus a tool that checks eac
 - Public sources only. No detail from any employer or client.
 - The audit is read-only. It must never write to another repo.
 - Ask first: running `python3 -m settings --apply`. It changes settings on other repos.
+- `baseline.json` lists known gaps. Take a line out when its gap closes. Adding one accepts a gap: ask first.
 - `settings/github.py` only switches protections on. Never add a call that switches one off or deletes.
 
 ## Done means

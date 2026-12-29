@@ -1,0 +1,23 @@
+{
+  "agentgate": [],
+  "code-factory": ["E1", "E2", "S1", "S4"],
+  "codex-agent-keypad": [],
+  "task-api-demo": [],
+  "weather-bridge-mcp": [],
+  "agent-standards": [],
+  "user-service": [],
+  "todo-service": [],
+  "demo-app": [],
+  "detectodog": [],
+  "aws-infra-demo": [],
+  "featureflags-awsappconfig": [],
+  "resume": ["F2", "F4", "F5", "S2"],
+  "k8s-devenv": [],
+  "k8s-remote-devenv": [],
+  "optimised-java": [],
+  "gpu-cost-optimisation": [],
+  "lambdas-tutorial": [],
+  "media-hub": [],
+  "mm-camelcase": [],
+  "mm-camelcase.github.io": ["F1", "F2"]
+}

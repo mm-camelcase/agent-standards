@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29
+
+- New monthly audit, `.github/workflows/monthly-audit.yml`. It runs on a schedule and on demand, reads the public repos, and writes only to its own run summary. It fails when a repo fails a check that is not in `baseline.json`.
+- New audit options: `--baseline` compares with a file of known gaps, `--format baseline` writes one, and `--files-only` leaves out the G checks.
+
 ## 2026-12-28
 
 - Standard version 2: five rules for GitHub settings, G1 to G5. Merged branches are deleted, dependency alerts are on, secret scanning and push protection are on, private vulnerability reporting is on, and the main branch has a rule with nobody on its bypass list.

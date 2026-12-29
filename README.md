@@ -194,19 +194,53 @@ python3 -m settings --apply
 
 G5, the rule on the main branch, is not set by the tool. In the repo's settings, import [settings/rule-main.json](settings/rule-main.json) as a ruleset. The rule asks for a pull request, refuses force pushes and deletion, and has nobody on its bypass list.
 
+## Shared CI
+
+A repo can call [one workflow here](.github/workflows/make-check.yml) to run its own `make check`, in place of writing the job itself:
+
+```yaml
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: mm-camelcase/agent-standards/.github/workflows/make-check.yml@<full commit>
+    with:
+      setup: java
+      version: "21"
+```
+
+| Input | What it is |
+| --- | --- |
+| `setup` | `node`, `python`, `java`, `go` or `none`. The default is `none`. |
+| `version` | The version to set up. |
+| `version-file` | A file in the repo that holds the version, such as `go.mod`. Give this or `version`, not both. |
+| `timeout-minutes` | When to stop the job. The default is 15. |
+
+- **Pin it.** Use the full 40-character commit, never a branch. Checks E2 and S2 both fail without it.
+- **`make check` installs what it needs.** The workflow sets up the language and nothing else. It keeps no cache, takes no secret and can only read the repo.
+- **The check has a new name.** GitHub reports the job above as `check / make-check`. If the rule on the main branch requires a check called `check`, change the rule at the same time, or no pull request can merge.
+
 ## Bring a repo up to the standard
 
 1. Copy [templates/AGENTS.md](templates/AGENTS.md) to the repo root and replace every line in angle brackets. Keep the shared block as it is.
 2. Copy [templates/CLAUDE.md](templates/CLAUDE.md) to the repo root.
 3. For a tier A repo, also copy [templates/SECURITY.md](templates/SECURITY.md) to `docs/SECURITY.md` and [templates/pull_request_template.md](templates/pull_request_template.md) to `.github/`.
-4. Add `make check`, have CI run it, and add the layering test for the stack.
+4. Add `make check`, have CI run it (see [Shared CI](#shared-ci)), and add the layering test for the stack.
 5. Run the audit on the checkout until it is clean.
 6. Add the repo to [repos.json](repos.json) and to [baseline.json](baseline.json) with an empty list, run `python3 -m settings --only` with its name and `--apply`, then import the rule for the main branch.
 7. Give the README the shape in [README-STANDARD.md](README-STANDARD.md).
 
 ## Use it for your own repos
 
-Nothing in the audit is tied to my account except [repos.json](repos.json) and the baseline made from it. Put your own owner and repos in it, and your private repos in `repos.local.json`. Then write [baseline.json](baseline.json) again.
+Nothing in the audit is tied to my account except [repos.json](repos.json) and the baseline made from it. Put your own owner, repos and shared workflow in it, and your private repos in `repos.local.json`. Then write [baseline.json](baseline.json) again.
 
 The rules are one person's choices. Each one says why it is there, so change the ones you disagree with.
 
@@ -220,7 +254,7 @@ The rules are one person's choices. Each one says why it is there, so change the
 | Audit tool, with tests | Built. 19 checks. Reads GitHub or a local checkout. |
 | Settings tool, with tests | Built. Switches on four settings. The rule on the main branch is imported by hand. |
 | CI on this repo | Built. Runs `make check`. |
-| Shared CI workflow that other repos call | Not built. It needs this repo to be public before public repos can call it. |
+| Shared CI workflow that other repos call | Built. No other repo calls it yet. |
 | Script to refresh the ten lines, with tests | Built. One local checkout at a time. Committing and pushing stay by hand. |
 | Scheduled monthly audit | Built. Public repos and file checks only. |
 | Plugin with shared skills and hooks | Not built. |

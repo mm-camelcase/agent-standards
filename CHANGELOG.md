@@ -6,6 +6,8 @@
 - F5 reports a start marker with no end marker before the next start as a missing block. It called that an edited block before. It fails either way.
 - New monthly audit, `.github/workflows/monthly-audit.yml`. It runs on a schedule and on demand, reads the public repos, and writes only to its own run summary. It fails when a repo fails a check that is not in `baseline.json`.
 - New audit options: `--baseline` compares with a file of known gaps, `--format baseline` writes one, and `--files-only` leaves out the G checks.
+- New shared workflow, `.github/workflows/make-check.yml`. Another repo calls it at a pinned commit to run its own `make check`. `.github/workflows/shared-ci-test.yml` calls it from this repo, once for each set-up.
+- E2 accepts a call to that workflow, if it is pinned to a commit. Its address is `shared_ci` in `repos.json`.
 
 ## 2026-12-28
 

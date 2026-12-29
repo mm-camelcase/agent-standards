@@ -1,0 +1,80 @@
+# Shared CI. Another repo calls this at a pinned commit to run its own `make check`.
+# How to call it: the "Shared CI" section of README.md.
+name: make check (shared)
+
+on:
+  workflow_call:
+    inputs:
+      setup:
+        description: "What to set up first: node, python, java, go or none"
+        type: string
+        default: none
+      version:
+        description: "The version to set up. Give this or version-file, not both."
+        type: string
+        default: ""
+      version-file:
+        description: "A file in the calling repo that holds the version, such as go.mod or .tool-versions"
+        type: string
+        default: ""
+      timeout-minutes:
+        description: "Stop the job after this many minutes"
+        type: number
+        default: 15
+
+permissions:
+  contents: read
+
+jobs:
+  make-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout-minutes }}
+    steps:
+      # A workflow input cannot be limited to a list, so a wrong value is caught here.
+      - name: Check the inputs
+        shell: bash
+        env:
+          SETUP: ${{ inputs.setup }}
+          VERSION: ${{ inputs.version }}
+          VERSION_FILE: ${{ inputs.version-file }}
+        run: |
+          case "$SETUP" in
+            none) exit 0 ;;
+            node|python|java|go) ;;
+            *) echo "::error::setup must be node, python, java, go or none"; exit 1 ;;
+          esac
+          if [[ -n "$VERSION" && -n "$VERSION_FILE" ]] || [[ -z "$VERSION" && -z "$VERSION_FILE" ]]; then
+            echo "::error::give either version or version-file"; exit 1
+          fi
+
+      # In a called workflow this checks out the calling repo.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No caches: a pull request should not be able to leave files for a later run.
+      - if: inputs.setup == 'node'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ inputs.version }}
+          node-version-file: ${{ inputs.version-file }}
+          package-manager-cache: false
+      - if: inputs.setup == 'python'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ inputs.version }}
+          python-version-file: ${{ inputs.version-file }}
+      - if: inputs.setup == 'java'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ inputs.version }}
+          java-version-file: ${{ inputs.version-file }}
+      - if: inputs.setup == 'go'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ inputs.version }}
+          go-version-file: ${{ inputs.version-file }}
+          cache: false
+
+      - run: make check

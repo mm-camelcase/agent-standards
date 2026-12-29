@@ -1,5 +1,6 @@
 {
   "owner": "mm-camelcase",
+  "shared_ci": "mm-camelcase/agent-standards/.github/workflows/make-check.yml",
   "repos": [
     {"name": "agentgate", "tier": "A", "stack": "go"},
     {"name": "code-factory", "tier": "A", "stack": "other",

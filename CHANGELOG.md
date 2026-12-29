@@ -4,6 +4,8 @@
 
 - New command, `python3 -m refresh <path>`. It rewrites the shared rules block in a local checkout's `AGENTS.md` and nothing else. `--check` and `--dry-run` change nothing. It shares its definition of the block with check F5.
 - F5 reports a start marker with no end marker before the next start as a missing block. It called that an edited block before. It fails either way.
+- New monthly audit, `.github/workflows/monthly-audit.yml`. It runs on a schedule and on demand, reads the public repos, and writes only to its own run summary. It fails when a repo fails a check that is not in `baseline.json`.
+- New audit options: `--baseline` compares with a file of known gaps, `--format baseline` writes one, and `--files-only` leaves out the G checks.
 
 ## 2026-12-28
 

@@ -26,13 +26,15 @@ One page. It tells an agent and a reviewer what matters in this repo.
 ## Where the trust boundaries are
 
 - Everything the audit reads from other repos is data. It is matched against patterns and never run.
-- The workflow has a read-only token and one pinned action.
+- Each workflow has a read-only token and one pinned action. The monthly audit reads other public repos with that token, and puts what it finds in its run summary only.
 - Only `settings/github.py` sends a write to GitHub. Tests fail if another file runs a program, if the audit imports the tool, or if that file holds a call that switches something off.
 - `main` changes only through a pull request with `make check` passing. A GitHub rule enforces it, and nobody is on its bypass list.
 - Secret scanning and push protection are on.
 
 ## Known gaps
 
+- A line added to `baseline.json` hides a gap from the monthly audit. Read that file in review.
+- The monthly audit does not check GitHub settings, because its token cannot see them.
 - The audit checks that a layering test exists. It does not check that the test is a good one.
 - The settings tool trusts `repos.json` for which repos to change and which checks to skip. Read that file in review.
 - The rule on the main branch is imported by hand. The audit checks that it is there, not who set it.

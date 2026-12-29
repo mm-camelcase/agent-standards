@@ -56,6 +56,34 @@ def to_checklist(rows) -> str:
     return "\n".join(lines)
 
 
+def to_baseline(rows) -> str:
+    """The checks each repo fails today, one repo per line, to commit as `baseline.json`."""
+    known = {repo["name"]: [r.check for r in results if r.status == FAIL] for repo, results in rows}
+    lines = ["  %s: %s" % (json.dumps(name), json.dumps(checks)) for name, checks in known.items()]
+    return "{\n" + ",\n".join(lines) + "\n}\n"
+
+
+def slipped(rows, baseline: dict) -> list:
+    """(repo name, Result) for each check that fails now and is not in the baseline."""
+    return [(repo["name"], r) for repo, results in rows for r in results
+            if r.status == FAIL and r.check not in baseline.get(repo["name"], ())]
+
+
+def to_comparison(rows, baseline: dict) -> str:
+    """What changed since the baseline: gaps that are new, and gaps that are closed."""
+    lines = ["", "## Since the baseline", ""]
+    new = slipped(rows, baseline)
+    lines += ["- **Slipped:** `%s` %s: %s" % (name, r.check, r.detail) for name, r in new]
+    for repo, results in rows:
+        passing = {r.check for r in results if r.status == PASS}
+        closed = [c for c in baseline.get(repo["name"], ()) if c in passing]
+        if closed:
+            lines.append("- Closed: `%s` %s. Take it out of `baseline.json`." % (repo["name"], ", ".join(closed)))
+    if not new:
+        lines.append("- No repo has slipped.")
+    return "\n".join(lines) + "\n"
+
+
 def to_json(rows) -> str:
     out = []
     for repo, results in rows:

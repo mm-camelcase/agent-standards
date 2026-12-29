@@ -16,6 +16,7 @@ MAX_LINES = 100
 HEADINGS = ("Commands", "Layering", "Rules", "Done means", "Pointers")
 BLOCK_START = re.compile(r"<!-- agent-standards:rules v(\d+) -->")
 BLOCK_END = "<!-- agent-standards:end -->"
+NO_BLOCK = "no shared rules block"
 IMPORT_LINE = "@AGENTS.md"
 
 AGENT_FILE = re.compile(
@@ -99,15 +100,41 @@ def strip_fences(text: str) -> list:
     return lines
 
 
-def parse_block(text: str):
-    """Return (version, body) of the shared rules block, or None."""
+def find_block(text: str):
+    """Where the shared rules block is: (start, end) offsets with both markers inside, or None.
+
+    The audit and `refresh/` both use this, so they cannot disagree on what the block is.
+    A start marker with no end marker before the next start is not a block.
+    """
     start = BLOCK_START.search(text)
     if not start:
         return None
     end = text.find(BLOCK_END, start.end())
-    if end < 0:
+    if end < 0 or BLOCK_START.search(text, start.end(), end):
         return None
-    return int(start.group(1)), normalise(text[start.end():end])
+    return start.start(), end + len(BLOCK_END)
+
+
+def parse_block(text: str):
+    """Return (version, body) of the shared rules block, or None."""
+    span = find_block(text)
+    if span is None:
+        return None
+    start = BLOCK_START.match(text, span[0])
+    return int(start.group(1)), normalise(text[start.end():span[1] - len(BLOCK_END)])
+
+
+def block_problem(text: str, std) -> str:
+    """Why the shared rules block in this text fails F5, or an empty string."""
+    block = parse_block(text)
+    if block is None:
+        return NO_BLOCK
+    version, body = block
+    if version != std.block_version:
+        return "block is v%d, current is v%d" % (version, std.block_version)
+    if body != std.block_body:
+        return "shared rules block was edited"
+    return ""
 
 
 def normalise(text: str) -> str:
@@ -168,15 +195,8 @@ def f5(repo, tier, stack, std):
     text = _agents(repo)
     if text is None:
         return Result("F5", NA)
-    block = parse_block(text)
-    if block is None:
-        return Result("F5", FAIL, "no shared rules block")
-    version, body = block
-    if version != std.block_version:
-        return Result("F5", FAIL, "block is v%d, current is v%d" % (version, std.block_version))
-    if body != std.block_body:
-        return Result("F5", FAIL, "shared rules block was edited")
-    return Result("F5", PASS)
+    problem = block_problem(text, std)
+    return Result("F5", FAIL, problem) if problem else Result("F5", PASS)
 
 
 def f6(repo, tier, stack, std):

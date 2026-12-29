@@ -1,0 +1,26 @@
+# Reads the public repos in repos.json and compares them with baseline.json.
+# It writes only to this run's own summary: no issue, no comment, no commit.
+# The G checks are left out, because this token cannot see those settings.
+name: monthly audit
+
+on:
+  schedule:
+    - cron: "17 6 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m audit --public-only --files-only --baseline baseline.json | tee -a "$GITHUB_STEP_SUMMARY"
+        # Naming bash turns on pipefail. Without it, tee would hide a failed audit.
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}

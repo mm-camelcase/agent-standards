@@ -109,6 +109,17 @@ These are the only words copied into every repo. They sit in each `AGENTS.md` be
 
 The source is [shared/rules-block.md](shared/rules-block.md). Rules that belong to one repo go under the block, in that repo.
 
+When the ten lines change, this brings one checkout up to date:
+
+```bash
+python3 -m refresh ../some-repo --dry-run
+python3 -m refresh ../some-repo
+```
+
+The first prints the diff and changes nothing. The second rewrites the block in that checkout's `AGENTS.md` and leaves every other byte alone. Anything added between the two markers is lost, so read the diff first. `--check` changes nothing and exits with 1 if the block is stale. An `AGENTS.md` with no block is an error, with exit code 2.
+
+It works on that one local file. It never commits, pushes or calls GitHub. It finds the block with the same code as check F5, so the two cannot disagree.
+
 ## What the audit checks
 
 19 checks. F is for files, E for enforcement, S for security, G for GitHub settings. Each one maps to a rule in [STANDARD.md](STANDARD.md), which gives the reason and a public source.
@@ -146,6 +157,24 @@ Not every repo needs every check, so each repo has a tier:
 For tier C, F4 asks only for a `## Rules` heading.
 
 G3, G4 and G5 apply to public repos only. A repo can skip a check in [repos.json](repos.json), and must say why.
+
+## The monthly audit
+
+[A workflow](.github/workflows/monthly-audit.yml) runs the audit on the third of each month, and on demand from the Actions tab. It puts the table in the run summary and writes nowhere else.
+
+[baseline.json](baseline.json) lists the checks each repo is known to fail. The run fails when a repo fails a check that is not in it. The same comparison by hand:
+
+```bash
+python3 -m audit --public-only --files-only --baseline baseline.json
+```
+
+- **When a gap closes**, the run says so and still passes. Take the check out of `baseline.json`, so that it counts as a slip next time.
+- **When the standard changes**, for example a new version of the ten lines, every repo that has not caught up shows as slipped.
+- **To write the file again**, run `python3 -m audit --public-only --files-only --format baseline`. It accepts every gap there is today, so read the diff.
+
+It covers public repos only, because the private names are not in this repo. It leaves out the G checks. The workflow's own token cannot see those settings, and a setting it cannot see would look like one that is off. Run `python3 -m audit` by hand for those.
+
+GitHub switches a scheduled workflow off in a public repo after 60 days with no activity in it. Its page in the Actions tab says so and can switch it on again.
 
 ## Switch the settings on
 
@@ -206,12 +235,12 @@ jobs:
 3. For a tier A repo, also copy [templates/SECURITY.md](templates/SECURITY.md) to `docs/SECURITY.md` and [templates/pull_request_template.md](templates/pull_request_template.md) to `.github/`.
 4. Add `make check`, have CI run it (see [Shared CI](#shared-ci)), and add the layering test for the stack.
 5. Run the audit on the checkout until it is clean.
-6. Add the repo to [repos.json](repos.json), run `python3 -m settings --only` with its name and `--apply`, then import the rule for the main branch.
+6. Add the repo to [repos.json](repos.json) and to [baseline.json](baseline.json) with an empty list, run `python3 -m settings --only` with its name and `--apply`, then import the rule for the main branch.
 7. Give the README the shape in [README-STANDARD.md](README-STANDARD.md).
 
 ## Use it for your own repos
 
-Nothing in the audit is tied to my account except [repos.json](repos.json). Put your own owner, repos and shared workflow in it, and your private repos in `repos.local.json`.
+Nothing in the audit is tied to my account except [repos.json](repos.json) and the baseline made from it. Put your own owner, repos and shared workflow in it, and your private repos in `repos.local.json`. Then write [baseline.json](baseline.json) again.
 
 The rules are one person's choices. Each one says why it is there, so change the ones you disagree with.
 
@@ -226,8 +255,8 @@ The rules are one person's choices. Each one says why it is there, so change the
 | Settings tool, with tests | Built. Switches on four settings. The rule on the main branch is imported by hand. |
 | CI on this repo | Built. Runs `make check`. |
 | Shared CI workflow that other repos call | Built. No other repo calls it yet. |
-| Script to refresh the ten lines in every repo | Not built. Done by hand for now. |
-| Scheduled monthly audit | Not built. Run by hand for now. |
+| Script to refresh the ten lines, with tests | Built. One local checkout at a time. Committing and pushing stay by hand. |
+| Scheduled monthly audit | Built. Public repos and file checks only. |
 | Plugin with shared skills and hooks | Not built. |
 | Licence | Apache 2.0. |
 | Repos that meet the standard | Run the audit to see. No count is kept on this page, because a count goes out of date. |
@@ -237,6 +266,7 @@ The rules are one person's choices. Each one says why it is there, so change the
 - A rules file is advice to an agent. It cannot ensure anything. Where a rule must hold, the standard asks for a test or a lint rule that fails.
 - The rules are one person's choices.
 - Some parts are not built. See [Status](#status).
+- The monthly audit does not check GitHub settings. Its token cannot see them.
 - The README standard is checked by review. The audit does not read READMEs yet.
 - The settings tool does not set the rule on the main branch. The audit checks that it is there.
 - A rule on a branch cannot tell the owner from an agent that uses the owner's sign-in.

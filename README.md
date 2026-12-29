@@ -109,6 +109,17 @@ These are the only words copied into every repo. They sit in each `AGENTS.md` be
 
 The source is [shared/rules-block.md](shared/rules-block.md). Rules that belong to one repo go under the block, in that repo.
 
+When the ten lines change, this brings one checkout up to date:
+
+```bash
+python3 -m refresh ../some-repo --dry-run
+python3 -m refresh ../some-repo
+```
+
+The first prints the diff and changes nothing. The second rewrites the block in that checkout's `AGENTS.md` and leaves every other byte alone. Anything added between the two markers is lost, so read the diff first. `--check` changes nothing and exits with 1 if the block is stale. An `AGENTS.md` with no block is an error, with exit code 2.
+
+It works on that one local file. It never commits, pushes or calls GitHub. It finds the block with the same code as check F5, so the two cannot disagree.
+
 ## What the audit checks
 
 19 checks. F is for files, E for enforcement, S for security, G for GitHub settings. Each one maps to a rule in [STANDARD.md](STANDARD.md), which gives the reason and a public source.
@@ -210,7 +221,7 @@ The rules are one person's choices. Each one says why it is there, so change the
 | Settings tool, with tests | Built. Switches on four settings. The rule on the main branch is imported by hand. |
 | CI on this repo | Built. Runs `make check`. |
 | Shared CI workflow that other repos call | Not built. It needs this repo to be public before public repos can call it. |
-| Script to refresh the ten lines in every repo | Not built. Done by hand for now. |
+| Script to refresh the ten lines, with tests | Built. One local checkout at a time. Committing and pushing stay by hand. |
 | Scheduled monthly audit | Built. Public repos and file checks only. |
 | Plugin with shared skills and hooks | Not built. |
 | Licence | Apache 2.0. |

@@ -1,10 +1,10 @@
 # The README standard
 
-Version 2, 26 December 2026.
+Version 3, 31 December 2026.
 
 One shape for every `README.md`, so a person or an agent knows where to look. `STANDARD.md` covers `AGENTS.md`. This file covers the README.
 
-A rule marked **Source** rests on a public page. A rule marked **Choice** is a house decision with no outside source. Checks are by review for now. The audit does not read READMEs yet.
+A rule marked **Source** rests on a public page. A rule marked **Choice** is a house decision with no outside source. The rules are checked by review.
 
 ## The shape
 
@@ -23,20 +23,20 @@ A rule marked **Source** rests on a public page. A rule marked **Choice** is a h
 <p align="center">
   <a href="#run-it">Run it</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#limits">Limits</a> ·
+  <a href="#scope">Scope</a> ·
   <a href="AGENTS.md">For agents</a>
 </p>
 
 (the overview picture, on repos the site links to)
 
-**Status:** what is true today, with the one caveat a reader must know first.
+**Status:** what the project is today, in a few words.
 
 **Stack:** the main languages and tools, with their versions.
 
 ## What it shows
 ## Run it
 (the project's own sections)
-## Limits
+## Scope
 ## Work on it
 ## Related
 ## Licence
@@ -55,8 +55,8 @@ Why: every well-regarded README counted for this standard says what it is first,
 Why: a reader on a phone gets to the part they came for in one tap. GitHub builds a contents list too, but it sits behind a button. Choice.
 
 **R4. The header ends with two lines of plain text: `**Status:**` and `**Stack:**`.**
-Status says what is true today, for example working demo, prototype, notes, hosted demo offline. The main caveat goes in the same line, with a link to `## Limits`. Stack names the main languages and tools, with their versions.
-The other facts have fixed homes. How to run it is in `## Run it`. The check command is in `## Work on it`. The licence is in `## Licence`, and a repo with no licence file says so in `## Limits`.
+Status says what the project is today, in a few words: working demo, prototype, reference build, notes. It says it once and carries no list of what is missing. Stack names the main languages and tools, with their versions.
+The other facts have fixed homes. How to run it is in `## Run it`. What it covers is in `## Scope`. The check command is in `## Work on it`. The licence is in `## Licence`, and a repo with no licence file says so in `## Scope`.
 Why: the same facts in the same place in every repo, in text a raw reader can use. The shared rules block says "keep README claims in line with what the code does". Source: [Google's README guide](https://github.com/google/styleguide/blob/gh-pages/docguide/READMEs.md) asks for status. The two lines are a Choice.
 
 **R5. One badge row, with at most four badges.**
@@ -64,7 +64,7 @@ The first is the live check badge, and only where a check workflow exists and re
 Why: the owner wants the colour. A version or a count on a badge goes out of date, so those stay in the Stack line. For any other badge the question is still "What real value is this badge providing to the typical viewer?" Source for the limit: [Art of README](https://web.archive.org/web/20260615180708/https://github.com/hackergrrl/art-of-readme), [curl mailing list](https://curl.se/mail/lib-2022-10/0050.html). The technology badges are a Choice.
 
 **R6. At most two callouts on the page, and none above the Status line.**
-The main caveat is in the Status line. A callout is for a warning that needs more room.
+A callout is for something a person running the code must see first, such as a command that costs money.
 Why: GitHub says to limit them to one or two. Source: [GitHub basic syntax](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax).
 
 ## Pictures
@@ -84,8 +84,8 @@ Why: GitHub does not play video hosted elsewhere, and moving content that starts
 
 ## Sections
 
-**R11. The sections have these names and this order: What it shows, Run it, the project's own sections, Limits, Work on it, Related, Licence.**
-A section with nothing to say is left out. `Licence` stays out when there is no licence file, and `Limits` says so.
+**R11. The sections have these names and this order: What it shows, Run it, the project's own sections, Scope, Work on it, Related, Licence.**
+A section with nothing to say is left out. `Licence` stays out when there is no licence file, and `Scope` says so.
 Why: before this standard, "how to run it" had eleven names. A fixed order is what [standard-readme](https://github.com/RichardLitt/standard-readme/blob/main/spec.md) asks for. The names are a Choice.
 
 **R12. `What it shows` is three to five bullets. Each one is a claim with a link to the file that proves it.**
@@ -94,8 +94,10 @@ Why: it makes "keep README claims in line with what the code does" checkable. Ch
 **R13. Commands sit in fenced blocks with the language named, with no `$` prompt. Output goes in its own block.**
 Source: [GitHub style guide](https://docs.github.com/en/contributing/style-guide-and-content-model/style-guide).
 
-**R14. `Limits` says plainly what it does not do.**
-Why: a reader who is hiring trusts a project that states its limits. Choice.
+**R14. `Scope` says what the project covers, in three to six bullets.**
+Each bullet says what the project does: what it is built to show, what it runs on, and where its edges are. "Covers AWS, in one account" is a scope bullet. "Azure is not built" is not.
+A warning for someone who runs the code, such as a listener with no TLS, goes in `docs/SECURITY.md`, and `Scope` links to that page.
+Why: a reader gives a README about a minute. In that minute they should learn what the project does and where it fits. Choice.
 
 **R15. `Work on it` gives the check command, then one line: "Coding agents: read `AGENTS.md` first."**
 The README does not repeat what `AGENTS.md` says.
@@ -117,12 +119,17 @@ Why: GitHub rewrites them for the branch being viewed. Source: [GitHub: About RE
 
 **R20. Short sentences and plain words. Every claim is true today. No invented numbers, badges or status.** Choice.
 
+**R21. Say what the project does and what it shows. Do not list what is not built, not run or not finished.**
+The Status line says what the project is, once. After that the page describes what is there. A sentence that has stopped being true is removed, or replaced by what the part does. R20 still holds: nothing is claimed that did not happen.
+These phrases fail review anywhere in a README: "not yet", "not built", "not production ready", "no real run", "has not been run", "not tested against", "known gaps", "still to be done", "for now".
+Why: these repos are prototypes and reference builds. They exist to show an idea working. A reader expects a prototype to be a prototype, and a list of what it leaves out hides what it shows. Choice.
+
 ## Who holds what
 
 | | `README.md` | `AGENTS.md` |
 | --- | --- | --- |
 | Reader | A person first. An agent that wants to know what this is. | An agent about to change the code. |
-| Holds | What it is, status, one picture, how to run it, how it works, limits, related repos. | Commands, layering, rules, done means, pointers. |
+| Holds | What it is, status, one picture, how to run it, how it works, scope, related repos. | Commands, layering, rules, done means, pointers. |
 | Overlap | Only the check command, and one link each way. | |
 
 ## Not covered

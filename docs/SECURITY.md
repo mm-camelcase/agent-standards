@@ -39,5 +39,6 @@ One page. It tells an agent and a reviewer what matters in this repo.
 - The audit checks that a layering test exists. It does not check that the test is a good one.
 - The settings tool trusts `repos.json` for which repos to change and which checks to skip. Read that file in review.
 - The rule on the main branch is imported by hand. The audit checks that it is there, not who set it.
+- A rule on a branch cannot tell the owner from an agent that uses the owner's sign-in.
 - Private repos are named only in `repos.local.json`, which git ignores. Nothing stops a private name being added to `repos.json` by hand, so read that file in review.
 - The audit's table and checklist name every repo they cover. Run it with `--public-only` before pasting its output anywhere public.

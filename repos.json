@@ -17,6 +17,7 @@
     {"name": "detectodog", "tier": "B", "stack": "other"},
     {"name": "aws-infra-demo", "tier": "B", "stack": "other"},
     {"name": "featureflags-awsappconfig", "tier": "B", "stack": "java"},
+    {"name": "design-patterns", "tier": "B", "stack": "python"},
 
     {"name": "resume", "tier": "C", "stack": "other"},
     {"name": "k8s-devenv", "tier": "C", "stack": "other"},

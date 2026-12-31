@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-31
+
+- README standard version 3. `Limits` becomes `Scope`: three to six bullets that say what the project covers. The Status line says what the project is, once. Warnings for someone who runs the code go in `docs/SECURITY.md`.
+- New rule R21: a README says what the project does and what it shows, with a short list of phrases that fail review.
+- This repo's README follows the new shape.
+
 ## 2026-12-29
 
 - New command, `python3 -m refresh <path>`. It rewrites the shared rules block in a local checkout's `AGENTS.md` and nothing else. `--check` and `--dry-run` change nothing. It shares its definition of the block with check F5.

@@ -23,7 +23,7 @@
   <img src="docs/img/overview.svg" width="800" alt="This repo holds the shared parts: the standard, ten shared lines, templates and the audit. Each repo holds only what is special to it. The ten lines are copied into each repo. The audit reads every repo, writes to none, and prints a table of gaps and a checklist.">
 </p>
 
-**Status:** the standard, the templates, the audit and the settings tool are built and in use. Some parts are not built. See [Limits](#limits).
+**Status:** in use across my repos: the standard, the templates, the audit and the settings tool.
 
 **Stack:** Python 3, standard library only. The audit and the settings tool also need the `gh` command.
 
@@ -249,27 +249,25 @@ The rules are one person's choices. Each one says why it is there, so change the
 | Part | State |
 | --- | --- |
 | The standard, version 2 | Built |
-| The README standard, version 1 | Built. Checked by review. The audit does not read READMEs yet. |
+| The README standard, version 3 | Built. Checked by review. |
 | Templates | Built |
 | Audit tool, with tests | Built. 19 checks. Reads GitHub or a local checkout. |
-| Settings tool, with tests | Built. Switches on four settings. The rule on the main branch is imported by hand. |
+| Settings tool, with tests | Built. Switches on four settings. |
 | CI on this repo | Built. Runs `make check`. |
-| Shared CI workflow that other repos call | Built. No other repo calls it yet. |
-| Script to refresh the ten lines, with tests | Built. One local checkout at a time. Committing and pushing stay by hand. |
-| Scheduled monthly audit | Built. Public repos and file checks only. |
-| Plugin with shared skills and hooks | Not built. |
+| Shared CI workflow that other repos call | Built. A repo calls it at a pinned commit to run its own `make check`. |
+| Script to refresh the ten lines, with tests | Built. Refreshes one local checkout at a time and leaves the commit to you. |
+| Scheduled monthly audit | Built. Runs the file checks on the public repos on the third of each month. |
 | Licence | Apache 2.0. |
-| Repos that meet the standard | Run the audit to see. No count is kept on this page, because a count goes out of date. |
+| Repos that meet the standard | Run the audit to see. |
 
-## Limits
+## Scope
 
-- A rules file is advice to an agent. It cannot ensure anything. Where a rule must hold, the standard asks for a test or a lint rule that fails.
-- The rules are one person's choices.
-- Some parts are not built. See [Status](#status).
-- The monthly audit does not check GitHub settings. Its token cannot see them.
-- The README standard is checked by review. The audit does not read READMEs yet.
-- The settings tool does not set the rule on the main branch. The audit checks that it is there.
-- A rule on a branch cannot tell the owner from an agent that uses the owner's sign-in.
+- **Rules that must hold are backed by a check.** A rules file is advice to an agent, so the standard asks for a test or a lint rule that fails.
+- **The audit reads and never writes.** It covers the rules files, enforcement, security and GitHub settings of every repo in [repos.json](repos.json).
+- **The monthly audit runs the file checks on the public repos.** The settings checks run from a signed-in machine with `python3 -m audit`.
+- **The audit checks that the rule on the main branch is there.** The settings tool switches on the other four settings.
+- **Written for one person's repos.** Each rule gives its reason, so you can change the ones you disagree with: see [Use it for your own repos](#use-it-for-your-own-repos).
+- What could go wrong with this repo is in [docs/SECURITY.md](docs/SECURITY.md).
 
 ## Work on it
 

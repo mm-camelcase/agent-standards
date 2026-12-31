@@ -11,6 +11,7 @@
   "detectodog": [],
   "aws-infra-demo": [],
   "featureflags-awsappconfig": [],
+  "design-patterns": [],
   "resume": ["F2", "F4", "F5", "S2"],
   "k8s-devenv": [],
   "k8s-remote-devenv": [],

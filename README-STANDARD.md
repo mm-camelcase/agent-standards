@@ -121,7 +121,8 @@ Why: GitHub rewrites them for the branch being viewed. Source: [GitHub: About RE
 
 **R21. Say what the project does and what it shows. Do not list what is not built, not run or not finished.**
 The Status line says what the project is, once. After that the page describes what is there. A sentence that has stopped being true is removed, or replaced by what the part does. R20 still holds: nothing is claimed that did not happen.
-These phrases fail review anywhere in a README: "not yet", "not built", "not production ready", "no real run", "has not been run", "not tested against", "known gaps", "still to be done", "for now".
+These phrases fail review anywhere in a README: "not yet", "not built", "not production ready", "no real run", "has not been run", "has not been tested", "not tested against", "known gap", "still to be done", "for now".
+Check: `python3 -m readme` lists each line that has one. It reads the prose and leaves out code. A person reads each line and decides.
 Why: these repos are prototypes and reference builds. They exist to show an idea working. A reader expects a prototype to be a prototype, and a list of what it leaves out hides what it shows. Choice.
 
 ## Who holds what

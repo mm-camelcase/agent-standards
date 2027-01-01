@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01
+
+- New command, `python3 -m readme`. It lists each README line that uses a phrase rule R21 rules out, for every repo in `repos.json` or for one checkout with `--local`. It reads the prose and leaves out code. It only reads, and it exits 0 unless `--strict` is given: a person reads each line and decides. It is a check of its own and is not one of the audit's 19.
+- Rule R21's list: "known gaps" becomes "known gap", which covers both, and "has not been tested" is added. A test keeps the list in the rule and the list in the code the same.
+
 ## 2026-12-31
 
 - README standard version 3. `Limits` becomes `Scope`: three to six bullets that say what the project covers. The Status line says what the project is, once. Warnings for someone who runs the code go in `docs/SECURITY.md`.

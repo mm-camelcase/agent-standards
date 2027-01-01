@@ -33,7 +33,7 @@
 - **Ten shared lines, and nothing else copied.** [shared/rules-block.md](shared/rules-block.md) is the only text that goes into every repo. [templates/](templates/) holds the starting files.
 - **An audit that only reads, and one file that writes.** 19 checks, all pure functions in [audit/checks.py](audit/checks.py). [settings/github.py](settings/github.py) is the only file that writes to GitHub, and it can only switch a protection on.
 - **A README kept true by tests.** [tests/test_repo_files.py](tests/test_repo_files.py) fails if the tables below drift from the code.
-- **One shape for every README.** [README-STANDARD.md](README-STANDARD.md) sets it. This page follows it.
+- **One shape for every README.** [README-STANDARD.md](README-STANDARD.md) sets it. This page follows it. `python3 -m readme` lists any line that uses a phrase the standard rules out.
 
 ## Run it
 
@@ -250,6 +250,7 @@ The rules are one person's choices. Each one says why it is there, so change the
 | --- | --- |
 | The standard, version 2 | Built |
 | The README standard, version 3 | Built. Checked by review. |
+| README phrase check, with tests | Built. Lists the lines in each README that use a phrase rule R21 rules out. Reads only. |
 | Templates | Built |
 | Audit tool, with tests | Built. 19 checks. Reads GitHub or a local checkout. |
 | Settings tool, with tests | Built. Switches on four settings. |
